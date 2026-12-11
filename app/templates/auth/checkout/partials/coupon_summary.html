@@ -1,0 +1,20 @@
+{% if applied_coupon %}
+<div class="checkout-summary-discount">
+    <span>Desconto · {{ applied_coupon.code }}</span>
+    <strong>− R$ {{ "%.2f"|format(coupon_discount|float)|replace(".", ",") }}</strong>
+</div>
+{% endif %}
+
+{% if selected_shipping %}
+<div class="checkout-summary-shipping">
+    <span>Frete · {{ selected_shipping.name }}</span>
+    <strong>R$ {{ "%.2f"|format(selected_shipping.price|float)|replace(".", ",") }}</strong>
+</div>
+<div class="checkout-summary-total checkout-summary-grand-total">
+    <span>Total estimado</span>
+    <strong>R$ {{ "%.2f"|format(estimated_total|float)|replace(".", ",") }}</strong>
+</div>
+<p class="checkout-summary-demo-note">Total demonstrativo. O valor não representa uma cobrança real.</p>
+{% else %}
+<p>Salve o endereço e escolha uma opção de entrega para visualizar o total estimado.</p>
+{% endif %}

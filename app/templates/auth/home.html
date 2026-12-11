@@ -1,0 +1,616 @@
+<!DOCTYPE html>
+<html lang="pt-BR" data-theme="light">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#0b1b3f">
+    <title>E-Shop | Tecnologia para criar, jogar e trabalhar</title>
+    <meta name="description"
+        content="Notebooks, monitores, periféricos e acessórios selecionados para sua rotina e seu setup.">
+
+    <script>
+        (function () {
+            try {
+                var savedTheme = localStorage.getItem('eshop-theme');
+                if (savedTheme === 'dark' || savedTheme === 'light') {
+                    document.documentElement.setAttribute('data-theme', savedTheme);
+                } else if (window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches) {
+                    document.documentElement.setAttribute('data-theme', 'dark');
+                }
+            } catch (error) {
+                document.documentElement.setAttribute('data-theme', 'light');
+            }
+        })();
+    </script>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link
+        href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Sora:wght@400;500;600;700;800&display=swap"
+        rel="stylesheet">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/home.css') }}">
+</head>
+
+<body>
+    <div class="announcement-bar">
+        <div class="site-container announcement-inner">
+            <p><span class="announcement-dot"></span> Frete grátis acima de R$ 299 para todo o Brasil</p>
+            <div class="announcement-links">
+                <span>Até 12x sem juros</span>
+                {% if current_user.is_authenticated %}
+                <a href="#footer">Minha conta</a>
+                {% else %}
+                <a href="{{ url_for('auth.login', next=request.full_path) }}">Entrar</a>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+
+    <header class="site-header" id="siteHeader">
+        <div class="site-container header-main">
+            <button class="mobile-menu-button" id="navOpenButton" type="button" aria-label="Abrir menu"
+                aria-expanded="false" aria-controls="mobileNav">
+                <svg viewBox="0 0 24 24" aria-hidden="true">
+                    <path d="M4 7h16M4 12h16M4 17h16" />
+                </svg>
+            </button>
+
+            <a class="brand" href="{{ url_for('home') }}" aria-label="E-Shop, página inicial">
+                <span class="brand-symbol" aria-hidden="true">
+                    <svg viewBox="0 0 24 24">
+                        <path d="M13.2 2.8 5.5 13h5.4l-.2 8.2L18.5 11h-5.4l.1-8.2Z" />
+                    </svg>
+                </span>
+                <span class="brand-copy"><strong>E-Shop<span>.</span></strong><small>TECNOLOGIA</small></span>
+            </a>
+
+            <form class="header-search" id="productSearchForm" role="search">
+                <label class="visually-hidden" for="productSearch">Buscar produtos</label>
+                <svg viewBox="0 0 24 24" aria-hidden="true">
+                    <circle cx="11" cy="11" r="7" />
+                    <path d="m20 20-4-4" />
+                </svg>
+                <input id="productSearch" type="search" placeholder="Buscar na E-Shop" autocomplete="off">
+                <button type="submit">Buscar</button>
+            </form>
+
+            <div class="header-actions">
+                {% if current_user.is_authenticated %}
+                <a class="header-account" href="#footer" aria-label="Minha conta">
+                    <svg viewBox="0 0 24 24" aria-hidden="true">
+                        <circle cx="12" cy="8" r="3.5" />
+                        <path d="M5 20c.7-3.2 3.2-5 7-5s6.3 1.8 7 5" />
+                    </svg>
+                    <span>Minha conta</span>
+                </a>
+                {% else %}
+                <a class="header-account" href="{{ url_for('auth.login', next=request.full_path) }}" aria-label="Entrar na sua conta">
+                    <svg viewBox="0 0 24 24" aria-hidden="true">
+                        <circle cx="12" cy="8" r="3.5" />
+                        <path d="M5 20c.7-3.2 3.2-5 7-5s6.3 1.8 7 5" />
+                    </svg>
+                    <span>Entrar</span>
+                </a>
+                {% endif %}
+                <a class="header-cart" href="{{ url_for('cart.view_cart') }}" aria-label="Carrinho de compras">
+                    <svg viewBox="0 0 24 24" aria-hidden="true">
+                        <path d="M3 4h2l2.1 11.1a2 2 0 0 0 2 1.6h8.2a2 2 0 0 0 1.9-1.4L21 8H6" />
+                        <circle cx="10" cy="20" r="1" />
+                        <circle cx="18" cy="20" r="1" />
+                    </svg>
+                    <span>Carrinho</span><b id="cartCount">{{ cart_count }}</b>
+                </a>
+                <button class="theme-toggle" id="themeToggle" type="button" aria-label="Alternar tema claro e escuro"
+                    title="Alternar tema">
+                    <svg class="sun-icon" viewBox="0 0 24 24" aria-hidden="true">
+                        <circle cx="12" cy="12" r="4" />
+                        <path
+                            d="M12 2v2m0 16v2M4.93 4.93l1.42 1.42m11.3 11.3 1.42 1.42M2 12h2m16 0h2M4.93 19.07l1.42-1.42m11.3-11.3 1.42-1.42" />
+                    </svg>
+                    <svg class="moon-icon" viewBox="0 0 24 24" aria-hidden="true">
+                        <path d="M20.5 15.5A8.5 8.5 0 0 1 8.5 3.5 8.5 8.5 0 1 0 20.5 15.5Z" />
+                    </svg>
+                </button>
+                {% if current_user.is_authenticated %}
+                <form class="logout-form" method="post" action="{{ url_for('auth.logout') }}">
+                    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                    <button class="logout-link" type="submit">Sair</button>
+                </form>
+                {% endif %}
+            </div>
+        </div>
+
+        <div class="site-container mobile-search-wrap">
+            <form class="header-search mobile-search" id="mobileSearchForm" role="search">
+                <label class="visually-hidden" for="mobileProductSearch">Buscar produtos</label>
+                <svg viewBox="0 0 24 24" aria-hidden="true">
+                    <circle cx="11" cy="11" r="7" />
+                    <path d="m20 20-4-4" />
+                </svg>
+                <input id="mobileProductSearch" type="search" placeholder="Buscar na E-Shop" autocomplete="off">
+                <button type="submit">Buscar</button>
+            </form>
+        </div>
+
+        <nav class="main-nav" aria-label="Navegação principal">
+            <div class="site-container nav-inner">
+                <a class="nav-link" href="{{ url_for('home') }}">Início</a>
+                <a class="nav-link is-active" href="#produtos" data-show-all>Todos os produtos</a>
+                {% for category in categories %}
+                <a class="nav-link" href="#produtos" data-category-filter="{{ category.name|lower }}">{{ category.name }}</a>
+                {% endfor %}
+                <a class="nav-link nav-link-offers" href="#produtos" data-offer-filter>Ofertas</a>
+            </div>
+        </nav>
+    </header>
+
+    <div class="mobile-nav is-hidden" id="mobileNav" aria-hidden="true">
+        <div class="mobile-nav-head">
+            <a class="brand" href="{{ url_for('home') }}">
+                <span class="brand-symbol" aria-hidden="true"><svg viewBox="0 0 24 24">
+                        <path d="M13.2 2.8 5.5 13h5.4l-.2 8.2L18.5 11h-5.4l.1-8.2Z" />
+                    </svg></span>
+                <span class="brand-copy"><strong>E-Shop<span>.</span></strong><small>TECNOLOGIA</small></span>
+            </a>
+            <button class="theme-toggle mobile-nav-close" id="navCloseButton" type="button"
+                aria-label="Fechar menu"><svg viewBox="0 0 24 24" aria-hidden="true">
+                    <path d="m6 6 12 12M18 6 6 18" />
+                </svg></button>
+        </div>
+        <nav class="mobile-nav-links" aria-label="Menu móvel">
+            <a class="nav-close-link" href="{{ url_for('home') }}">Início <span>↗</span></a>
+            <a class="nav-close-link" href="#produtos" data-show-all>Todos os produtos <span>↗</span></a>
+            <a class="nav-close-link" href="{{ url_for('cart.view_cart') }}">Carrinho <span>{{ cart_count }}</span></a>
+            {% for category in categories %}
+            <a class="nav-close-link" href="#produtos" data-category-filter="{{ category.name|lower }}">{{ category.name }} <span>↗</span></a>
+            {% endfor %}
+            <a class="nav-close-link" href="#produtos" data-offer-filter>Ofertas <span>↗</span></a>
+            {% if current_user.is_authenticated %}
+            <form class="mobile-logout-form" method="post" action="{{ url_for('auth.logout') }}">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                <button class="nav-close-link" type="submit">Sair <span>↗</span></button>
+            </form>
+            {% else %}
+            <a class="nav-close-link" href="{{ url_for('auth.login', next=request.full_path) }}">Entrar <span>↗</span></a>
+            {% endif %}
+        </nav>
+    </div>
+
+    {% with messages = get_flashed_messages(with_categories=true) %}
+    {% if messages %}
+    <div class="site-container flash-stack" role="status" aria-live="polite">
+        {% for category, message in messages %}
+        <div class="flash-message flash-{{ category }}">{{ message }}</div>
+        {% endfor %}
+    </div>
+    {% endif %}
+    {% endwith %}
+
+    <main id="top">
+        {% if banner_products["controle"] %}
+        <section class="hero-stage" id="heroShell" aria-label="Destaques da E-Shop">
+            <div class="hero-stage-glow"></div>
+            <div class="site-container hero-viewport">
+
+                <article class="hero-slide is-active" data-hero-slide="0" aria-hidden="false">
+
+                    <div class="hero-grid">
+                        <div class="hero-copy">
+                            <span class="hero-kicker">CONTROLE GAMER</span>
+                            <h1 class="hero-title">
+                                Mais controle para
+                                <span>o seu próximo desafio.</span>
+                            </h1>
+                            <p class="hero-lede">{{ banner_products['controle'].description }}</p>
+
+                            <div class="hero-actions">
+                                <a class="hero-cta"
+                                    href="{{ url_for('products.detail', product_id=banner_products['controle'].id) }}">
+                                    Ver produto <span aria-hidden="true">→</span>
+                                </a>
+                                <a class="hero-link"
+                                    href="{{ url_for('products.detail', product_id=banner_products['controle'].id) }}">
+                                    Conferir detalhes <span aria-hidden="true">↗</span>
+                                </a>
+                            </div>
+
+                            <ul class="hero-facts">
+                                <li><span class="fact-check">✓</span> {{ banner_products['controle'].category }}</li>
+                                <li><span class="fact-check">✓</span> {{ banner_products['controle'].stock }} unidades
+                                    em estoque</li>
+                                <li><span class="fact-check">✓</span> Confira os detalhes</li>
+                            </ul>
+                        </div>
+
+                        <div class="hero-visual">
+                            <div class="hero-glow"></div>
+                            <a class="hero-frame hero-image-link"
+                                href="{{ url_for('products.detail', product_id=banner_products['controle'].id) }}"
+                                aria-label="Ver Controle Gamer">
+                                <img src="https://files.cdn-files-a.com/admin/system_photos_stock/800_695abc3b30e8c.jpg?format=avif&amp;ratio=16%3A9"
+                                    alt="{{ banner_products['controle'].name }}" fetchpriority="high"
+                                    data-fallback="{{ url_for('static', filename='images/banner_principal.png') }}"
+                                    onerror="this.onerror=null; this.src=this.dataset.fallback;">
+                            </a>
+                            <div class="hero-chip hero-chip-a">
+                                <span class="hero-chip-label">PRODUTO</span>
+                                <strong>Controle Gamer</strong>
+                            </div>
+                            <div class="hero-chip hero-chip-b">
+                                <span class="hero-chip-label">PREÇO</span>
+                                <strong>R$ {{ "%.2f"|format(banner_products['controle'].price|float)|replace(".", ",")
+                                    }}</strong>
+                            </div>
+                        </div>
+                    </div>
+                </article>
+
+                <article class="hero-slide" data-hero-slide="1" aria-hidden="true">
+
+                    <div class="hero-grid">
+                        <div class="hero-copy">
+                            <span class="hero-kicker">HEADSET GAMER</span>
+                            <h2 class="hero-title">
+                                Mais imersão para
+                                <span>cada partida.</span>
+                            </h2>
+                            <p class="hero-lede">{{ banner_products['headset'].description }}</p>
+
+                            <div class="hero-actions">
+                                <a class="hero-cta"
+                                    href="{{ url_for('products.detail', product_id=banner_products['headset'].id) }}">
+                                    Ver produto <span aria-hidden="true">→</span>
+                                </a>
+                                <a class="hero-link"
+                                    href="{{ url_for('products.detail', product_id=banner_products['headset'].id) }}">
+                                    Conferir detalhes <span aria-hidden="true">↗</span>
+                                </a>
+                            </div>
+
+                            <ul class="hero-facts">
+                                <li><span class="fact-check">✓</span> {{ banner_products['headset'].category }}</li>
+                                <li><span class="fact-check">✓</span> {{ banner_products['headset'].stock }} unidades em
+                                    estoque</li>
+                                <li><span class="fact-check">✓</span> Confira os detalhes</li>
+                            </ul>
+                        </div>
+
+                        <div class="hero-visual">
+                            <div class="hero-glow"></div>
+                            <a class="hero-frame hero-image-link"
+                                href="{{ url_for('products.detail', product_id=banner_products['headset'].id) }}"
+                                aria-label="Ver Headset Gamer">
+                                <img src="https://files.cdn-files-a.com/admin/system_photos_stock/800_6af79497ed5fa.jpg?format=avif&amp;ratio=16%3A9"
+                                    alt="{{ banner_products['headset'].name }}" loading="lazy"
+                                    data-fallback="{{ url_for('static', filename='images/banner_principal.png') }}"
+                                    onerror="this.onerror=null; this.src=this.dataset.fallback;">
+                            </a>
+                            <div class="hero-chip hero-chip-a">
+                                <span class="hero-chip-label">PRODUTO</span>
+                                <strong>Headset Gamer</strong>
+                            </div>
+                            <div class="hero-chip hero-chip-b">
+                                <span class="hero-chip-label">PREÇO</span>
+                                <strong>R$ {{ "%.2f"|format(banner_products['headset'].price|float)|replace(".", ",")
+                                    }}</strong>
+                            </div>
+                        </div>
+                    </div>
+                </article>
+
+                <article class="hero-slide" data-hero-slide="2" aria-hidden="true">
+
+                    <div class="hero-grid">
+                        <div class="hero-copy">
+                            <span class="hero-kicker">TECLADO MECÂNICO</span>
+                            <h2 class="hero-title">
+                                Evolua seu setup com
+                                <span>as escolhas certas.</span>
+                            </h2>
+                            <p class="hero-lede">{{ banner_products['teclado'].description }}</p>
+
+                            <div class="hero-actions">
+                                <a class="hero-cta"
+                                    href="{{ url_for('products.detail', product_id=banner_products['teclado'].id) }}">
+                                    Ver produto <span aria-hidden="true">→</span>
+                                </a>
+                                <a class="hero-link"
+                                    href="{{ url_for('products.detail', product_id=banner_products['teclado'].id) }}">
+                                    Conferir detalhes <span aria-hidden="true">↗</span>
+                                </a>
+                            </div>
+
+                            <ul class="hero-facts">
+                                <li><span class="fact-check">✓</span> {{ banner_products['teclado'].category }}</li>
+                                <li><span class="fact-check">✓</span> {{ banner_products['teclado'].stock }} unidades em
+                                    estoque</li>
+                                <li><span class="fact-check">✓</span> Confira os detalhes</li>
+                            </ul>
+                        </div>
+
+                        <div class="hero-visual">
+                        <div class="hero-glow"></div>
+                        <a class="hero-frame hero-image-link"
+                            href="{{ url_for('products.detail', product_id=banner_products['teclado'].id) }}"
+                            aria-label="Ver Teclado Mecânico">
+                            <img src="https://files.cdn-files-a.com/admin/system_photos_stock/800_695ac5d99d0c1.jpg?format=avif&amp;ratio=16%3A9"
+                                alt="{{ banner_products['teclado'].name }}" loading="lazy"
+                                data-fallback="{{ url_for('static', filename='images/banner_principal.png') }}"
+                                onerror="this.onerror=null; this.src=this.dataset.fallback;">
+                        </a>
+                        <div class="hero-chip hero-chip-a">
+                            <span class="hero-chip-label">PRODUTO</span>
+                            <strong>Teclado Mecânico</strong>
+                        </div>
+                        <div class="hero-chip hero-chip-b">
+                            <span class="hero-chip-label">PREÇO</span>
+                            <strong>R$ {{ "%.2f"|format(banner_products['teclado'].price|float)|replace(".", ",")
+                                }}</strong>
+                        </div>
+                    </div>
+            </div>
+            </article>
+            </div>
+
+            <div class="site-container hero-rail">
+                <div class="hero-dots" role="group" aria-label="Selecionar destaque">
+                    <button class="hero-dot is-active" type="button" data-hero-dot="0" aria-label="Destaque 1"
+                        aria-pressed="true"></button>
+                    <button class="hero-dot" type="button" data-hero-dot="1" aria-label="Destaque 2"
+                        aria-pressed="false"></button>
+                    <button class="hero-dot" type="button" data-hero-dot="2" aria-label="Destaque 3"
+                        aria-pressed="false"></button>
+                </div>
+                <div class="hero-meta">
+                    <span class="hero-counter"><strong data-hero-current>01</strong> / 03</span>
+                    <div class="hero-nav">
+                        <button class="hero-arrow" type="button" data-hero-prev
+                            aria-label="Destaque anterior">←</button>
+                        <button class="hero-arrow" type="button" data-hero-next aria-label="Próximo destaque">→</button>
+                    </div>
+                </div>
+            </div>
+        </section>
+        {% endif %}
+
+        <section class="section-pad categories-section" id="categorias" data-reveal>
+            <div class="site-container cat-layout">
+                <div class="cat-intro">
+                    <span class="section-kicker">CATEGORIAS</span>
+                    <h2 class="section-title">Escolha por onde começar</h2>
+                    <p class="cat-intro-text">Do notebook de trabalho ao setup gamer completo, tudo organizado por tipo
+                        de produto para você encontrar mais rápido.</p>
+                    <a class="text-link" href="#produtos">Ver catálogo completo <span aria-hidden="true">→</span></a>
+                </div>
+                <div class="cat-index">
+                    {% for category in categories %}
+                    <a class="cat-row" href="#produtos" data-category-filter="{{ category.name|lower }}">
+                        <span class="cat-row-num">0{{ loop.index }}</span>
+                        <span class="cat-row-icon" aria-hidden="true">
+                            {% if category.icon == 'monitor' %}<svg viewBox="0 0 24 24">
+                                <rect x="3" y="4" width="18" height="13" rx="2" />
+                                <path d="M8 21h8m-4-4v4" />
+                            </svg>
+                            {% elif category.icon == 'keyboard' %}<svg viewBox="0 0 24 24">
+                                <rect x="2.5" y="6" width="19" height="12" rx="2" />
+                                <path
+                                    d="M6 10h.01M9 10h.01M12 10h.01M15 10h.01M18 10h.01M6 13h.01M9 13h.01M12 13h.01M15 13h.01M8 15.5h8" />
+                            </svg>
+                            {% elif category.icon == 'cpu' %}<svg viewBox="0 0 24 24">
+                                <rect x="6" y="6" width="12" height="12" rx="2" />
+                                <path d="M9 9h6v6H9zM9 2v4m6-4v4M9 18v4m6-4v4M2 9h4m-4 6h4m12-6h4m-4 6h4" />
+                            </svg>
+                            {% elif category.icon == 'headphones' %}<svg viewBox="0 0 24 24">
+                                <path
+                                    d="M3 13v-1a9 9 0 0 1 18 0v1M3 13v5a2 2 0 0 0 2 2h2v-8H5a2 2 0 0 0-2 1Zm18 0v5a2 2 0 0 1-2 2h-2v-8h2a2 2 0 0 1 2 1Z" />
+                            </svg>
+                            {% elif category.icon == 'plug' %}<svg viewBox="0 0 24 24">
+                                <path d="M8 3v5m8-5v5M6 8h12v3a6 6 0 0 1-12 0V8Zm6 9v4" />
+                            </svg>
+                            {% else %}<svg viewBox="0 0 24 24">
+                                <path
+                                    d="M6 10V8a6 6 0 0 1 12 0v2M4 10h16a2 2 0 0 1 2 2v3a2 2 0 0 1-2 2h-1l-2 3H7l-2-3H4a2 2 0 0 1-2-2v-3a2 2 0 0 1 2-2Z" />
+                                <path d="M8 13h3m-1.5-1.5v3m5-1.5h.01m2 .01h.01" />
+                            </svg>{% endif %}
+                        </span>
+                        <span class="cat-row-body"><strong>{{ category.name }}</strong><small>{{ category.description
+                                }}</small></span>
+                        <span class="cat-row-meta">{{ category.count }} produto{% if category.count != 1 %}s{% endif %}</span>
+                        <span class="cat-row-arrow" aria-hidden="true">↗</span>
+                    </a>
+                    {% else %}
+                    <p class="empty-products">Nenhuma categoria disponível no momento.</p>
+                    {% endfor %}
+                </div>
+            </div>
+        </section>
+
+        <section class="section-pad products-section" id="produtos" data-reveal>
+            <div class="site-container">
+                <div class="section-heading-row">
+                    <div>
+                        <span class="section-kicker">CATÁLOGO DA E-SHOP</span>
+                        <h2 class="section-title">Produtos disponíveis</h2>
+                        <p class="section-description">Confira os produtos cadastrados e disponíveis na nossa loja.</p>
+                    </div>
+                    <a class="text-link section-all-link" href="#produtos">Ver todos os produtos <span
+                            aria-hidden="true">→</span></a>
+                </div>
+
+                <div class="catalog-filter-bar">
+                    <p id="catalogFilterStatus" aria-live="polite">Exibindo {{ products|length }} produto{% if products|length != 1 %}s{% endif %}</p>
+                    <button class="filter-clear is-hidden" id="clearProductFilters" type="button">Limpar filtros</button>
+                </div>
+
+                <div class="product-grid" id="productGrid">
+                    {% for product in products %}
+                    <article class="product-card" data-product-card
+                        data-category="{{ product.category|lower }}"
+                        data-offer="{{ 'true' if product.badge == 'offer' else 'false' }}"
+                        data-search-text="{{ (product.name ~ ' ' ~ product.description ~ ' ' ~ product.category)|lower }}">
+                        <a class="product-card-overlay-link"
+                            href="{{ url_for('products.detail', product_id=product.id) }}"
+                            aria-label="Ver detalhes de {{ product.name }}"></a>
+                        <div class="product-media">
+                            {% if product.badge %}
+                            <span
+                                class="product-badge{% if product.badge == 'offer' %} product-badge-offer{% endif %}">
+                                {% if product.badge == 'offer' %}Oferta
+                                {% elif product.badge == 'featured' %}Destaque
+                                {% else %}{{ product.badge }}{% endif %}
+                            </span>
+                            {% endif %}
+                            <img src="{{ url_for('static', filename=product.image) }}" alt="{{ product.name }}"
+                                loading="lazy"
+                                onerror="this.style.display='none'; this.nextElementSibling.hidden=false;">
+                            <span class="product-image-fallback" hidden><span>{{ product.category }}</span></span>
+                        </div>
+                        <div class="product-card-body">
+                            <span class="product-category">{{ product.category }}</span>
+                            <h3>{{ product.name }}</h3>
+                            <p>{{ product.description }}</p>
+                            <div class="product-card-bottom">
+                                <div class="product-price-wrap">
+                                    <div class="product-prices">
+                                        <strong>R$ {{ "%.2f"|format(product.price|float)|replace(".", ",") }}</strong>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="product-actions">
+                                <form class="product-add-form" method="post"
+                                    action="{{ url_for('cart.add_to_cart', product_id=product.id) }}">
+                                    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                                    <input type="hidden" name="quantity" value="1">
+                                    <input type="hidden" name="next" value="{{ request.full_path }}#produtos">
+                                    <button class="btn-add" type="submit" {% if product.stock <= 0 %}disabled{% endif %}
+                                        aria-label="Adicionar {{ product.name }} ao carrinho">
+                                        <svg viewBox="0 0 24 24" aria-hidden="true">
+                                            <path d="M3 4h2l2.1 11.1a2 2 0 0 0 2 1.6h8.2a2 2 0 0 0 1.9-1.4L21 8H6" />
+                                            <circle cx="10" cy="20" r="1" />
+                                            <circle cx="18" cy="20" r="1" />
+                                            <path d="M12 5v6m-3-3h6" />
+                                        </svg>
+                                        {% if product.stock > 0 %}Adicionar{% else %}Indisponível{% endif %}
+                                    </button>
+                                </form>
+                                <a class="btn-icon-outline"
+                                    href="{{ url_for('products.detail', product_id=product.id) }}"
+                                    aria-label="Ver detalhes de {{ product.name }}">
+                                    <svg viewBox="0 0 24 24" aria-hidden="true">
+                                        <path d="M5 12h14m-6-6 6 6-6 6" />
+                                    </svg>
+                                </a>
+                            </div>
+                        </div>
+                    </article>
+                    {% else %}
+                    <p class="empty-products">Nenhum produto disponível no momento.</p>
+                    {% endfor %}
+                </div>
+                <p class="search-empty is-hidden" id="searchEmpty">Nenhum produto encontrado com esses filtros.</p>
+            </div>
+        </section>
+
+        <section class="trust-section" aria-label="Vantagens da E-Shop" data-reveal>
+            <div class="site-container trust-grid">
+                <div class="trust-item"><span class="trust-icon"><svg viewBox="0 0 24 24">
+                            <path d="M3 7h11v11H3zM14 11h4l3 3v4h-7z" />
+                            <circle cx="7.5" cy="19" r="1.5" />
+                            <circle cx="17.5" cy="19" r="1.5" />
+                        </svg></span><span><strong>Frete grátis</strong><small>Em compras acima de R$ 299 para todo o
+                            Brasil.</small></span></div>
+                <div class="trust-item"><span class="trust-icon"><svg viewBox="0 0 24 24">
+                            <path d="M12 3 19 6v5c0 4.5-3 8-7 10-4-2-7-5.5-7-10V6z" />
+                            <path d="m9 12 2 2 4-4" />
+                        </svg></span><span><strong>Garantia de 12 meses</strong><small>Produtos originais com nota
+                            fiscal e suporte do fabricante.</small></span></div>
+                <div class="trust-item"><span class="trust-icon"><svg viewBox="0 0 24 24">
+                            <rect x="3" y="5" width="18" height="14" rx="2" />
+                            <path d="M3 10h18m-14 5h4" />
+                        </svg></span><span><strong>Até 12x sem juros</strong><small>Parcele no cartão ou pague via Pix
+                            com desconto.</small></span></div>
+                <div class="trust-item"><span class="trust-icon"><svg viewBox="0 0 24 24">
+                            <path d="M4 13a8 8 0 0 1 16 0v4a2 2 0 0 1-2 2h-2v-6h4M4 13v4a2 2 0 0 0 2 2h2v-6H4" />
+                        </svg></span><span><strong>Suporte especializado</strong><small>Time técnico para ajudar na
+                            escolha do seu setup.</small></span></div>
+            </div>
+        </section>
+
+        <section class="newsletter-section" id="newsletter" data-reveal>
+            <div class="site-container newsletter-inner">
+                <div class="newsletter-copy">
+                    <span class="newsletter-kicker">OFERTAS EXCLUSIVAS</span>
+                    <h2>Receba lançamentos e cupons antes de todo mundo</h2>
+                    <p>Uma seleção mensal de novidades, quedas de preço e conteúdos para montar o setup ideal. Sem spam,
+                        cancele quando quiser.</p>
+                </div>
+                <form class="newsletter-form" id="newsletterForm">
+                    <label class="visually-hidden" for="newsletterEmail">Seu melhor e-mail</label>
+                    <input id="newsletterEmail" type="email" placeholder="Seu melhor e-mail" required>
+                    <button type="submit">Quero receber <span aria-hidden="true">→</span></button>
+                    <small id="newsletterStatus">A inscrição será habilitada em uma próxima etapa.</small>
+                </form>
+            </div>
+        </section>
+    </main>
+
+    <footer class="site-footer" id="footer">
+        <div class="site-container footer-grid">
+            <div class="footer-brand-column">
+                <a class="brand footer-brand" href="{{ url_for('home') }}">
+                    <span class="brand-symbol" aria-hidden="true"><svg viewBox="0 0 24 24">
+                            <path d="M13.2 2.8 5.5 13h5.4l-.2 8.2L18.5 11h-5.4l.1-8.2Z" />
+                        </svg></span>
+                    <span class="brand-copy"><strong>E-Shop<span>.</span></strong><small>TECNOLOGIA</small></span>
+                </a>
+                <p>Notebooks, monitores, periféricos e acessórios selecionados para quem leva tecnologia a sério.</p>
+                <div class="footer-socials" aria-label="Redes sociais">
+                    <a href="#footer" aria-label="Instagram">
+                        <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+                            <rect x="3.5" y="3.5" width="17" height="17" rx="4.5" />
+                            <circle cx="12" cy="12" r="4" />
+                            <circle class="social-icon-dot" cx="17.8" cy="6.4" r=".9" />
+                        </svg>
+                    </a>
+                    <a href="#footer" aria-label="Facebook">
+                        <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+                            <path d="M13.4 21v-8h2.7l.4-3.1h-3.1v-2c0-.9.3-1.5 1.6-1.5h1.7V3.6c-.3 0-1.3-.1-2.5-.1-2.5 0-4.2 1.5-4.2 4.3v2.1H7.2V13h2.8v8h3.4Z" />
+                        </svg>
+                    </a>
+                    <a href="#footer" aria-label="YouTube">
+                        <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+                            <path d="M23 7.2a3 3 0 0 0-2.1-2.1C19 4.6 12 4.6 12 4.6s-7 0-8.9.5A3 3 0 0 0 1 7.2 31 31 0 0 0 .5 12c0 1.6.1 3.2.5 4.8a3 3 0 0 0 2.1 2.1c1.9.5 8.9.5 8.9.5s7 0 8.9-.5a3 3 0 0 0 2.1-2.1c.4-1.6.5-3.2.5-4.8s-.1-3.2-.5-4.8Z" />
+                            <path class="social-icon-play" d="m10 15.5 5.5-3.5L10 8.5v7Z" />
+                        </svg>
+                    </a>
+                </div>
+            </div>
+            <div class="footer-column">
+                <h3>Categorias</h3>
+                {% for category in categories %}
+                <a href="#produtos" data-category-filter="{{ category.name|lower }}">{{ category.name }}</a>
+                {% else %}
+                <span>Nenhuma categoria disponível</span>
+                {% endfor %}
+            </div>
+            <div class="footer-column">
+                <h3>Navegação</h3><a href="{{ url_for('home') }}">Início</a><a href="#produtos">Todos os produtos</a><a
+                    href="#produtos">Ofertas da semana</a><a href="#produtos">Meu carrinho</a><a href="#footer">Minha
+                    conta</a>
+            </div>
+            <div class="footer-column footer-support">
+                <h3>Atendimento</h3><a href="mailto:contato@eshop.com.br">contato@eshop.com.br</a><a
+                    href="tel:+551140028922">(11) 4002-8922</a>
+                <p>Seg a sex, das 9h às 18h</p>
+            </div>
+        </div>
+        <div class="site-container footer-bottom"><span>© 2026 E-Shop. Todos os direitos
+                reservados.</span><span>Pagamento seguro com Pix, cartão e boleto</span></div>
+    </footer>
+
+    <div class="site-message" id="siteMessage" role="status" aria-live="polite"></div>
+    <script src="{{ url_for('static', filename='js/home.js') }}" defer></script>
+</body>
+
+</html>

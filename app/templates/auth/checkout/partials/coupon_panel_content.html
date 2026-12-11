@@ -1,0 +1,63 @@
+<div class="checkout-coupon-heading">
+    <div>
+        <span class="checkout-card-kicker">DESCONTO</span>
+        <h3 id="couponTitle">Tem um cupom?</h3>
+    </div>
+    <span class="checkout-demo-badge">Teste</span>
+</div>
+<p class="checkout-coupon-notice">
+    Cupons exclusivos para testar o checkout. Não são promoções comerciais.
+</p>
+
+{% if coupon_feedback %}
+<p class="checkout-coupon-feedback is-{{ coupon_feedback.type }}" role="status" aria-live="polite">
+    {{ coupon_feedback.message }}
+</p>
+{% endif %}
+
+{% if applied_coupon %}
+<div class="checkout-coupon-applied">
+    <div>
+        <strong>{{ applied_coupon.code }} aplicado</strong>
+        <span>
+            {% if applied_coupon.discount_type == "percentage" %}
+            {{ "%.0f"|format(applied_coupon.discount_value|float) }}% de desconto
+            {% else %}
+            R$ {{ "%.2f"|format(applied_coupon.discount_value|float)|replace(".", ",") }} de desconto
+            {% endif %}
+            {% if applied_coupon.expires_at %} · Válido até {{ applied_coupon.expires_at.strftime("%d/%m/%Y") }}{% endif %}
+        </span>
+    </div>
+    <form method="post" action="{{ url_for('checkout.remove_coupon') }}" class="checkout-coupon-remove-form">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <button type="submit" class="checkout-coupon-remove">Remover</button>
+    </form>
+</div>
+{% else %}
+<form method="post" action="{{ url_for('checkout.apply_coupon') }}" class="checkout-coupon-form">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <label class="visually-hidden" for="couponCode">Código do cupom</label>
+    <input
+        class="checkout-input"
+        id="couponCode"
+        name="coupon_code"
+        type="text"
+        maxlength="32"
+        placeholder="Digite seu código"
+        autocomplete="off"
+        autocapitalize="characters"
+        value="{{ coupon_code|default('', true) }}"
+        required
+    >
+    <button type="submit" class="checkout-coupon-apply">Aplicar</button>
+</form>
+<div class="checkout-coupon-examples">
+    <strong>Códigos disponíveis para teste</strong>
+    {% for coupon in demo_coupons %}
+    <div class="checkout-coupon-example">
+        <code>{{ coupon.code }}</code>
+        <span>{{ coupon.description }}{% if coupon.expires_at %} Válido até {{ coupon.expires_at.strftime("%d/%m/%Y") }}.{% endif %}</span>
+    </div>
+    {% endfor %}
+</div>
+{% endif %}

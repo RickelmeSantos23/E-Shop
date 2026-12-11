@@ -1,0 +1,36 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+
+# Ambientes virtuais
+.venv/
+venv/
+ENV/
+
+# Variáveis locais e credenciais
+.env
+.env.*
+!.env.example
+
+# Banco de dados e arquivos da instância local
+instance/*
+!instance/.gitkeep
+*.db
+*.sqlite
+*.sqlite3
+
+# Uploads feitos durante a execução
+app/static/uploads/*
+!app/static/uploads/.gitkeep
+
+# Editores e sistema operacional
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+
+# Testes e relatórios locais
+.pytest_cache/
+.coverage
+htmlcov/

@@ -1,0 +1,257 @@
+<!DOCTYPE html>
+<html lang="pt-BR" data-theme="light">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#0b1b3f">
+    <meta name="description" content="Revise os produtos que você adicionou ao carrinho da E-Shop.">
+    <title>Meu carrinho | E-Shop</title>
+
+    <script>
+        (function () {
+            try {
+                var savedTheme = localStorage.getItem('eshop-theme');
+                if (savedTheme === 'dark' || savedTheme === 'light') {
+                    document.documentElement.setAttribute('data-theme', savedTheme);
+                } else if (window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches) {
+                    document.documentElement.setAttribute('data-theme', 'dark');
+                }
+            } catch (error) {
+                document.documentElement.setAttribute('data-theme', 'light');
+            }
+        })();
+    </script>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Sora:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/home.css') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/cart.css') }}">
+</head>
+
+<body>
+    <div class="announcement-bar">
+        <div class="site-container announcement-inner">
+            <p><span class="announcement-dot"></span> TECNOLOGIA, DESEMPENHO E PRATICIDADE</p>
+            <div class="announcement-links">
+                <span>Até 12x sem juros</span>
+                <a href="{{ url_for('home') }}#produtos">Continuar comprando</a>
+            </div>
+        </div>
+    </div>
+
+    <header class="site-header" id="siteHeader">
+        <div class="site-container header-main">
+            <button class="mobile-menu-button" id="navOpenButton" type="button" aria-label="Abrir menu"
+                aria-expanded="false" aria-controls="mobileNav">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16" /></svg>
+            </button>
+
+            <a class="brand" href="{{ url_for('home') }}" aria-label="E-Shop, página inicial">
+                <span class="brand-symbol" aria-hidden="true">
+                    <svg viewBox="0 0 24 24"><path d="M13.2 2.8 5.5 13h5.4l-.2 8.2L18.5 11h-5.4l.1-8.2Z" /></svg>
+                </span>
+                <span class="brand-copy"><strong>E-Shop<span>.</span></strong><small>TECNOLOGIA</small></span>
+            </a>
+
+            <form class="header-search cart-header-search" action="{{ url_for('home') }}" method="get" role="search">
+                <label class="visually-hidden" for="cartSearch">Buscar produtos</label>
+                <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7" /><path d="m20 20-4-4" /></svg>
+                <input id="cartSearch" type="search" name="search" placeholder="Buscar na E-Shop" autocomplete="off">
+                <button type="submit">Buscar</button>
+            </form>
+
+            <div class="header-actions">
+                {% if current_user.is_authenticated %}
+                <a class="header-account" href="{{ url_for('home') }}#footer" aria-label="Minha conta">
+                    <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="3.5" /><path d="M5 20c.7-3.2 3.2-5 7-5s6.3 1.8 7 5" /></svg>
+                    <span>Minha conta</span>
+                </a>
+                {% else %}
+                <a class="header-account" href="{{ url_for('auth.login', next=request.full_path) }}" aria-label="Entrar na sua conta">
+                    <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="3.5" /><path d="M5 20c.7-3.2 3.2-5 7-5s6.3 1.8 7 5" /></svg>
+                    <span>Entrar</span>
+                </a>
+                {% endif %}
+                <a class="header-cart" href="{{ url_for('cart.view_cart') }}" aria-label="Carrinho de compras">
+                    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 4h2l2.1 11.1a2 2 0 0 0 2 1.6h8.2a2 2 0 0 0 1.9-1.4L21 8H6" /><circle cx="10" cy="20" r="1" /><circle cx="18" cy="20" r="1" /></svg>
+                    <span>Carrinho</span><b>{{ cart_count }}</b>
+                </a>
+                <button class="theme-toggle" id="themeToggle" type="button" aria-label="Alternar tema claro e escuro" title="Alternar tema">
+                    <svg class="sun-icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4" /><path d="M12 2v2m0 16v2M4.93 4.93l1.42 1.42m11.3 11.3 1.42 1.42M2 12h2m16 0h2M4.93 19.07l1.42-1.42m11.3-11.3 1.42-1.42" /></svg>
+                    <svg class="moon-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20.5 15.5A8.5 8.5 0 0 1 8.5 3.5 8.5 8.5 0 1 0 20.5 15.5Z" /></svg>
+                </button>
+                {% if current_user.is_authenticated %}
+                <form class="logout-form" method="post" action="{{ url_for('auth.logout') }}">
+                    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                    <button class="logout-link" type="submit">Sair</button>
+                </form>
+                {% endif %}
+            </div>
+        </div>
+
+        <div class="site-container mobile-search-wrap">
+            <form class="header-search mobile-search" action="{{ url_for('home') }}" method="get" role="search">
+                <label class="visually-hidden" for="cartMobileSearch">Buscar produtos</label>
+                <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7" /><path d="m20 20-4-4" /></svg>
+                <input id="cartMobileSearch" type="search" name="search" placeholder="Buscar na E-Shop" autocomplete="off">
+                <button type="submit">Buscar</button>
+            </form>
+        </div>
+
+        <nav class="main-nav" aria-label="Navegação principal">
+            <div class="site-container nav-inner">
+                <a class="nav-link" href="{{ url_for('home') }}">Início</a>
+                <a class="nav-link" href="{{ url_for('home') }}#produtos">Todos os produtos</a>
+                <a class="nav-link" href="{{ url_for('home') }}#categorias">Categorias</a>
+            </div>
+        </nav>
+    </header>
+
+    <div class="mobile-nav is-hidden" id="mobileNav" aria-hidden="true">
+        <div class="mobile-nav-head">
+            <a class="brand" href="{{ url_for('home') }}">
+                <span class="brand-symbol" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M13.2 2.8 5.5 13h5.4l-.2 8.2L18.5 11h-5.4l.1-8.2Z" /></svg></span>
+                <span class="brand-copy"><strong>E-Shop<span>.</span></strong><small>TECNOLOGIA</small></span>
+            </a>
+            <button class="theme-toggle mobile-nav-close" id="navCloseButton" type="button" aria-label="Fechar menu">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18" /></svg>
+            </button>
+        </div>
+        <nav class="mobile-nav-links" aria-label="Menu móvel">
+            <a class="nav-close-link" href="{{ url_for('home') }}">Início <span>↗</span></a>
+            <a class="nav-close-link" href="{{ url_for('home') }}#produtos">Todos os produtos <span>↗</span></a>
+            <a class="nav-close-link" href="{{ url_for('cart.view_cart') }}">Carrinho <span>{{ cart_count }}</span></a>
+            {% if current_user.is_authenticated %}
+            <form class="mobile-logout-form" method="post" action="{{ url_for('auth.logout') }}">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                <button class="nav-close-link" type="submit">Sair <span>↗</span></button>
+            </form>
+            {% else %}
+            <a class="nav-close-link" href="{{ url_for('auth.login', next=request.full_path) }}">Entrar <span>↗</span></a>
+            {% endif %}
+        </nav>
+    </div>
+
+    {% with messages = get_flashed_messages(with_categories=true) %}
+    {% if messages %}
+    <div class="site-container flash-stack" role="status" aria-live="polite">
+        {% for category, message in messages %}
+        <div class="flash-message flash-{{ category }}">{{ message }}</div>
+        {% endfor %}
+    </div>
+    {% endif %}
+    {% endwith %}
+
+    <main class="cart-page">
+        <div class="site-container">
+            <nav class="cart-breadcrumb" aria-label="Caminho de navegação">
+                <a href="{{ url_for('home') }}">Início</a>
+                <span aria-hidden="true">/</span>
+                <span aria-current="page">Carrinho</span>
+            </nav>
+
+            <div class="cart-heading">
+                <span class="section-kicker">SUA SELEÇÃO</span>
+                <h1>Meu carrinho</h1>
+                <p>Revise os produtos que você escolheu antes de continuar comprando.</p>
+            </div>
+
+            {% if items %}
+            <div class="cart-layout">
+                <section class="cart-items" aria-label="Produtos no carrinho">
+                    {% for item in items %}
+                    <article class="cart-item">
+                        <a class="cart-item-image" href="{{ url_for('products.detail', product_id=item.product.id) }}" aria-label="Ver {{ item.product.name }}">
+                            <img src="{{ url_for('static', filename=item.product.image) }}" alt="{{ item.product.name }}" loading="lazy">
+                        </a>
+                        <div class="cart-item-main">
+                            <span class="cart-item-category">{{ item.product.category }}</span>
+                            <h2><a href="{{ url_for('products.detail', product_id=item.product.id) }}">{{ item.product.name }}</a></h2>
+                            <p class="cart-item-unit-price">R$ {{ "%.2f"|format(item.product.price|float)|replace(".", ",") }} cada</p>
+
+                            <div class="cart-item-controls">
+                                <form class="cart-quantity-form" method="post" action="{{ url_for('cart.update_quantity', product_id=item.product.id) }}">
+                                    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                                    <label class="visually-hidden" for="quantity-{{ item.product.id }}">Quantidade de {{ item.product.name }}</label>
+                                    <input id="quantity-{{ item.product.id }}" type="number" name="quantity" min="1" max="{{ item.product.stock }}" value="{{ item.quantity }}" required>
+                                    <button type="submit">Atualizar</button>
+                                </form>
+                                <form method="post" action="{{ url_for('cart.remove_item', product_id=item.product.id) }}">
+                                    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                                    <button class="cart-remove-button" type="submit">Remover</button>
+                                </form>
+                            </div>
+                        </div>
+                        <div class="cart-item-total">
+                            <span>Subtotal</span>
+                            <strong>R$ {{ "%.2f"|format(item.subtotal|float)|replace(".", ",") }}</strong>
+                        </div>
+                    </article>
+                    {% endfor %}
+                </section>
+
+                <aside class="cart-summary" aria-label="Resumo do carrinho">
+                    <h2>Resumo do pedido</h2>
+
+                    <section class="cart-summary-products" aria-label="Produtos adicionados">
+                        <div class="cart-summary-products-heading">Produtos ({{ cart_count }})</div>
+                        {% for item in items %}
+                        <div class="cart-summary-product">
+                            <div class="cart-summary-product-details">
+                                <div class="cart-summary-product-title">
+                                    <span class="cart-summary-product-name">{{ item.product.name }}</span>
+                                    {% if item.quantity > 1 %}
+                                    <span class="cart-summary-product-quantity">{{ item.quantity }}x</span>
+                                    {% endif %}
+                                </div>
+                                <small>R$ {{ "%.2f"|format(item.product.price|float)|replace(".", ",") }} cada</small>
+                            </div>
+                            <strong>R$ {{ "%.2f"|format(item.subtotal|float)|replace(".", ",") }}</strong>
+                        </div>
+                        {% endfor %}
+                    </section>
+
+                    <div class="cart-summary-row cart-summary-total">
+                        <span>Subtotal</span>
+                        <strong>R$ {{ "%.2f"|format(subtotal|float)|replace(".", ",") }}</strong>
+                    </div>
+                    <p class="cart-summary-note">Frete, descontos e formas de pagamento serão apresentados na etapa de finalização da compra.</p>
+                    <a class="cart-checkout-button" href="{{ url_for('checkout.address') }}">Finalizar compra</a>
+                    <a class="cart-continue-button" href="{{ url_for('home') }}#produtos">Continuar comprando</a>
+                    {% if current_user.is_authenticated %}
+                    <p class="cart-checkout-note">Sua conta já está identificada. Continue para informar o endereço de entrega.</p>
+                    {% else %}
+                    <p class="cart-checkout-note">Você entrará ou criará sua conta somente ao finalizar a compra. Seus produtos permanecerão no carrinho durante o processo.</p>
+                    {% endif %}
+                    <form method="post" action="{{ url_for('cart.clear_cart') }}">
+                        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                        <button class="cart-clear-button" type="submit">Limpar carrinho</button>
+                    </form>
+                </aside>
+            </div>
+            {% else %}
+            <section class="cart-empty">
+                <div class="cart-empty-icon" aria-hidden="true">
+                    <svg viewBox="0 0 24 24"><path d="M3 4h2l2.1 11.1a2 2 0 0 0 2 1.6h8.2a2 2 0 0 0 1.9-1.4L21 8H6" /><circle cx="10" cy="20" r="1" /><circle cx="18" cy="20" r="1" /></svg>
+                </div>
+                <h2>Seu carrinho está vazio</h2>
+                <p>Explore o catálogo e adicione os produtos que deseja levar.</p>
+                <a href="{{ url_for('home') }}#produtos">Explorar produtos</a>
+            </section>
+            {% endif %}
+        </div>
+    </main>
+
+    <footer class="site-footer cart-footer" id="footer">
+        <div class="site-container footer-bottom">
+            <span>© 2026 E-Shop. Todos os direitos reservados.</span>
+            <span>Tecnologia para acompanhar suas ideias.</span>
+        </div>
+    </footer>
+
+    <script src="{{ url_for('static', filename='js/home.js') }}"></script>
+</body>
+
+</html>

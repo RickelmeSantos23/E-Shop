@@ -1,0 +1,249 @@
+<!DOCTYPE html>
+<html lang="pt-BR" data-theme="light">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#0b1b3f">
+    <meta name="description" content="Informe o endereço de entrega do seu pedido na E-Shop.">
+    <title>Endereço de entrega | E-Shop</title>
+    <script>
+        (function () {
+            try {
+                var savedTheme = localStorage.getItem('eshop-theme');
+                if (savedTheme === 'dark' || savedTheme === 'light') {
+                    document.documentElement.setAttribute('data-theme', savedTheme);
+                }
+            } catch (error) {
+                document.documentElement.setAttribute('data-theme', 'light');
+            }
+        })();
+    </script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Sora:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/home.css') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/checkout.css') }}">
+</head>
+<body>
+    <header class="checkout-topbar">
+        <div class="site-container checkout-topbar-inner">
+            <a class="brand" href="{{ url_for('home') }}" aria-label="E-Shop, voltar à loja">
+                <span class="brand-symbol" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M13.2 2.8 5.5 13h5.4l-.2 8.2L18.5 11h-5.4l.1-8.2Z" /></svg></span>
+                <span class="brand-copy"><strong>E-Shop<span>.</span></strong><small>TECNOLOGIA</small></span>
+            </a>
+            <a class="checkout-back-link" href="{{ url_for('cart.view_cart') }}">Voltar ao carrinho</a>
+        </div>
+    </header>
+
+    <main class="checkout-page">
+        <div class="site-container">
+            <nav class="checkout-steps" aria-label="Etapas da compra">
+                <span class="checkout-step is-complete">01 <span>Carrinho</span></span>
+                <span class="checkout-step is-active" aria-current="step">02 <span>Entrega</span></span>
+                <span class="checkout-step">03 <span>Pagamento</span></span>
+            </nav>
+
+            <div class="checkout-heading">
+                <span class="section-kicker">FINALIZAÇÃO DA COMPRA</span>
+                <h1>Endereço de entrega</h1>
+                <p>Informe onde você deseja receber seus produtos.</p>
+            </div>
+
+            {% with messages = get_flashed_messages(with_categories=true) %}
+                {% if messages %}
+                <div class="checkout-flashes" role="status" aria-live="polite">
+                    {% for category, message in messages %}
+                    <p class="checkout-flash checkout-flash-{{ category }}">{{ message }}</p>
+                    {% endfor %}
+                </div>
+                {% endif %}
+            {% endwith %}
+
+            <div class="checkout-layout">
+                <section class="checkout-card" aria-labelledby="addressTitle">
+                    <div class="checkout-card-heading">
+                        <div>
+                            <span class="checkout-card-kicker">ETAPA 02</span>
+                            <h2 id="addressTitle">Dados para entrega</h2>
+                        </div>
+                        <span class="checkout-secure-note">Conta identificada</span>
+                    </div>
+
+                    {% if saved_address %}
+                    <div class="checkout-saved-notice">
+                        <strong>Endereço salvo na sua conta.</strong>
+                        <span>Você pode revisar ou atualizar os dados abaixo. Este endereço poderá ser reutilizado nos próximos pedidos.</span>
+                    </div>
+                    {% endif %}
+
+                    <form method="post" class="checkout-address-form" id="checkoutAddressForm" novalidate>
+                        {{ form.hidden_tag() }}
+
+                        <div class="checkout-field checkout-field-full">
+                            {{ form.recipient.label(class_="checkout-label") }}
+                            {{ form.recipient(class_="checkout-input", placeholder="Nome e sobrenome", autocomplete="shipping name") }}
+                            {% for error in form.recipient.errors %}<span class="checkout-field-error">{{ error }}</span>{% endfor %}
+                        </div>
+
+                        <div class="checkout-field">
+                            {{ form.email.label(class_="checkout-label") }}
+                            {{ form.email(class_="checkout-input", placeholder="voce@exemplo.com", autocomplete="email", inputmode="email") }}
+                            {% for error in form.email.errors %}<span class="checkout-field-error">{{ error }}</span>{% endfor %}
+                        </div>
+
+                        <div class="checkout-field">
+                            {{ form.phone.label(class_="checkout-label") }}
+                            {{ form.phone(class_="checkout-input", placeholder="11999999999", autocomplete="tel", inputmode="numeric") }}
+                            {% for error in form.phone.errors %}<span class="checkout-field-error">{{ error }}</span>{% endfor %}
+                        </div>
+
+                        <div class="checkout-field checkout-field-full">
+                            {{ form.postal_code.label(class_="checkout-label") }}
+                            <div class="checkout-cep-control">
+                                {{ form.postal_code(class_="checkout-input checkout-input-short", placeholder="00000-000", autocomplete="shipping postal-code", inputmode="numeric", maxlength="9") }}
+                                <button class="checkout-cep-button" type="button" id="lookupPostalCode">Verificar CEP</button>
+                            </div>
+                            {% for error in form.postal_code.errors %}<span class="checkout-field-error">{{ error }}</span>{% endfor %}
+                            <small class="checkout-field-hint">Digite os 8 números do CEP e clique em Verificar CEP. A consulta também acontece ao sair do campo.</small>
+                            <p class="checkout-cep-status" id="cepLookupStatus" role="status" aria-live="polite"></p>
+                        </div>
+
+                        <div class="checkout-field checkout-field-full">
+                            {{ form.street.label(class_="checkout-label") }}
+                            {{ form.street(class_="checkout-input", placeholder="Nome da rua ou avenida", autocomplete="shipping address-line1") }}
+                            {% for error in form.street.errors %}<span class="checkout-field-error">{{ error }}</span>{% endfor %}
+                        </div>
+
+                        <div class="checkout-field">
+                            {{ form.number.label(class_="checkout-label") }}
+                            {{ form.number(class_="checkout-input", placeholder="Número", autocomplete="shipping address-line2") }}
+                            {% for error in form.number.errors %}<span class="checkout-field-error">{{ error }}</span>{% endfor %}
+                        </div>
+
+                        <div class="checkout-field">
+                            {{ form.complement.label(class_="checkout-label") }}
+                            {{ form.complement(class_="checkout-input", placeholder="Apto, bloco, referência") }}
+                            {% for error in form.complement.errors %}<span class="checkout-field-error">{{ error }}</span>{% endfor %}
+                        </div>
+
+                        <div class="checkout-field">
+                            {{ form.neighborhood.label(class_="checkout-label") }}
+                            {{ form.neighborhood(class_="checkout-input", placeholder="Seu bairro", autocomplete="shipping address-level3") }}
+                            {% for error in form.neighborhood.errors %}<span class="checkout-field-error">{{ error }}</span>{% endfor %}
+                        </div>
+
+                        <div class="checkout-field">
+                            {{ form.city.label(class_="checkout-label") }}
+                            {{ form.city(class_="checkout-input", placeholder="Sua cidade", autocomplete="shipping address-level2") }}
+                            {% for error in form.city.errors %}<span class="checkout-field-error">{{ error }}</span>{% endfor %}
+                        </div>
+
+                        <div class="checkout-field checkout-field-small">
+                            {{ form.state.label(class_="checkout-label") }}
+                            {{ form.state(class_="checkout-input", placeholder="SP", maxlength="2", autocomplete="shipping address-level1") }}
+                            {% for error in form.state.errors %}<span class="checkout-field-error">{{ error }}</span>{% endfor %}
+                        </div>
+
+                        {{ form.submit(class_="checkout-submit") }}
+                    </form>
+
+                    <p class="checkout-next-note">O endereço utilizado nesta compra fica associado à sua conta. O gerenciamento de vários endereços ficará disponível futuramente na área Minha Conta.</p>
+
+                    {% if saved_address %}
+                    <section class="checkout-shipping-section" aria-labelledby="shippingTitle">
+                        <div class="checkout-shipping-heading">
+                            <div>
+                                <span class="checkout-card-kicker">ENTREGA</span>
+                                <h3 id="shippingTitle">Como você deseja receber?</h3>
+                            </div>
+                            <span class="checkout-demo-badge">Simulação</span>
+                        </div>
+
+                        <p class="checkout-demo-notice">
+                            Os preços e prazos abaixo são fictícios e servem apenas para demonstrar o checkout da E-Shop.
+                            Nenhuma transportadora é consultada ou contratada. A origem de teste usa o CEP interno
+                            {{ demo_origin_postal_code }} e não representa um endereço real de expedição.
+                        </p>
+
+                        <form method="post" action="{{ url_for('checkout.select_shipping') }}" class="checkout-shipping-form">
+                            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                            <div class="checkout-shipping-options">
+                                {% for option in shipping_options %}
+                                <label class="checkout-shipping-option{% if selected_shipping and selected_shipping.id == option.id %} is-selected{% endif %}">
+                                    <input
+                                        type="radio"
+                                        name="shipping_method"
+                                        value="{{ option.id }}"
+                                        {% if selected_shipping and selected_shipping.id == option.id %}checked{% endif %}
+                                        required
+                                    >
+                                    <span class="checkout-shipping-option-copy">
+                                        <strong>{{ option.name }}</strong>
+                                        <small>{{ option.description }}</small>
+                                        <small class="checkout-shipping-estimate">{{ option.delivery_estimate }}</small>
+                                    </span>
+                                    <b>R$ {{ "%.2f"|format(option.price|float)|replace(".", ",") }}</b>
+                                </label>
+                                {% endfor %}
+                            </div>
+                            <button type="submit" class="checkout-submit checkout-shipping-submit">
+                                {% if selected_shipping %}Atualizar entrega{% else %}Confirmar entrega{% endif %}
+                            </button>
+                        </form>
+
+                        <p
+                            class="checkout-shipping-confirmed"
+                            id="checkoutShippingFeedback"
+                            role="status"
+                            aria-live="polite"
+                            {% if not selected_shipping %}hidden{% endif %}
+                        >
+                            {% if selected_shipping %}
+                            <strong>{{ selected_shipping.name }} selecionada.</strong>
+                            Prazo ilustrativo: {{ selected_shipping.delivery_estimate }}.
+                            {% endif %}
+                        </p>
+                    </section>
+                    {% endif %}
+                </section>
+
+                <aside class="checkout-summary" aria-label="Resumo do pedido">
+                    <h2>Resumo do pedido</h2>
+                    <div class="checkout-summary-items">
+                        {% for item in items %}
+                        <div class="checkout-summary-item">
+                            <div>
+                                <strong>{{ item.product.name }}</strong>
+                                <span>{{ item.quantity }}x · R$ {{ "%.2f"|format(item.product.price|float)|replace(".", ",") }} cada</span>
+                            </div>
+                            <b>R$ {{ "%.2f"|format(item.subtotal|float)|replace(".", ",") }}</b>
+                        </div>
+                        {% endfor %}
+                    </div>
+                    <div class="checkout-summary-total">
+                        <span>Subtotal</span>
+                        <strong>R$ {{ "%.2f"|format(subtotal|float)|replace(".", ",") }}</strong>
+                    </div>
+
+                    <section class="checkout-coupon-panel" id="couponPanel" aria-labelledby="couponTitle">
+                        {% include "auth/checkout/partials/coupon_panel_content.html" %}
+                    </section>
+
+                    <div id="checkoutCouponSummary" aria-live="polite">
+                        {% include "auth/checkout/partials/coupon_summary.html" %}
+                    </div>
+                    <p>As formas de pagamento serão apresentadas em uma etapa futura. Os cupons e valores desta etapa são demonstrativos.</p>
+                    <a href="{{ url_for('cart.view_cart') }}">Revisar carrinho</a>
+                </aside>
+            </div>
+        </div>
+    </main>
+
+    <footer class="checkout-footer">
+        <div class="site-container"><span>© 2026 E-Shop. Todos os direitos reservados.</span><span>Compra simples e segura.</span></div>
+    </footer>
+    <script src="{{ url_for('static', filename='js/checkout.js') }}" defer></script>
+    <script src="{{ url_for('static', filename='js/checkout-coupons.js') }}" defer></script>
+    <script src="{{ url_for('static', filename='js/checkout-shipping.js') }}" defer></script>
+</body>
+</html>
