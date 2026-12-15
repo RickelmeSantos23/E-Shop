@@ -10,8 +10,9 @@ Projeto de uma loja virtual de tecnologia desenvolvido com Flask, Python, SQLite
 - Páginas individuais de produtos, com informações e disponibilidade.
 - Cadastro, login e logout, com senhas protegidas por hash.
 - Proteção CSRF nos formulários enviados por POST.
-- Carrinho de compras em sessão, com validação do estoque disponível.
+- Carrinho de compras em sessão, com validação do estoque disponível e atualização automática de quantidades e totais.
 - Aplicação de cupons demonstrativos no carrinho e no checkout, com atualização do resumo sem recarregar a página.
+- Menu de conta com identificação do usuário, saída e acesso ao login para trocar de conta, preservando o carrinho.
 - Checkout para usuários autenticados, com validação e salvamento do endereço utilizado na compra.
 - Consulta de CEP pelo ViaCEP, com possibilidade de preenchimento manual.
 - Opções de frete ilustrativas, sem consulta a transportadoras.

@@ -121,6 +121,55 @@ def _build_cart_items():
     return items, subtotal
 
 
+def _build_quantity_update_context(items, subtotal, previous_coupon_id):
+    if items:
+        applied_coupon, coupon_discount = get_applied_coupon(
+            subtotal,
+            notify_invalid=False,
+        )
+        selected_shipping = find_shipping_option(
+            session.get("checkout_shipping_method")
+        )
+        selected_payment = find_payment_option(
+            session.get("checkout_payment_method")
+        )
+        if session.get("checkout_shipping_method") and not selected_shipping:
+            session.pop("checkout_shipping_method", None)
+        if session.get("checkout_payment_method") and not selected_payment:
+            session.pop("checkout_payment_method", None)
+    else:
+        session.pop("checkout_coupon_id", None)
+        session.pop("checkout_coupon_feedback", None)
+        session.pop("checkout_shipping_method", None)
+        session.pop("checkout_payment_method", None)
+        applied_coupon = None
+        coupon_discount = Decimal("0.00")
+        selected_shipping = None
+        selected_payment = None
+
+    estimated_total = subtotal - coupon_discount
+    if selected_shipping:
+        estimated_total += selected_shipping["price"]
+
+    coupon_feedback = None
+    if previous_coupon_id and not applied_coupon and items:
+        coupon_feedback = {
+            "type": "warning",
+            "message": "O cupom foi removido porque não é mais válido para o carrinho atualizado.",
+        }
+
+    return {
+        "applied_coupon": applied_coupon,
+        "coupon_discount": coupon_discount,
+        "selected_shipping": selected_shipping,
+        "selected_payment": selected_payment,
+        "estimated_total": estimated_total,
+        "coupon_feedback": coupon_feedback,
+        "coupon_return_to": "cart",
+        "demo_coupons": get_demo_coupons(),
+    }
+
+
 @cart_bp.route("/carrinho")
 def view_cart():
     items, subtotal = _build_cart_items()
@@ -205,11 +254,17 @@ def add_to_cart(product_id):
 
 @cart_bp.route("/carrinho/atualizar/<int:product_id>", methods=["POST"])
 def update_quantity(product_id):
+    is_ajax = request.headers.get("X-Requested-With") == "XMLHttpRequest"
     product = Product.query.filter_by(id=product_id, active=True).first_or_404()
     cart = _read_cart()
     product_key = str(product.id)
 
     if product_key not in cart:
+        if is_ajax:
+            return jsonify(
+                success=False,
+                message="Este produto não está no carrinho.",
+            ), 404
         flash("Este produto não está no carrinho.", "warning")
         return redirect(url_for("cart.view_cart"))
 
@@ -219,18 +274,50 @@ def update_quantity(product_id):
         quantity = 0
 
     if quantity < 1:
+        if is_ajax:
+            return jsonify(
+                success=False,
+                message="Informe uma quantidade válida.",
+            ), 422
         flash("Informe uma quantidade válida.", "error")
+        message = "Informe uma quantidade válida."
+        category = "error"
     elif product.stock <= 0:
         cart.pop(product_key, None)
-        flash("Este produto ficou indisponível e foi removido do carrinho.", "warning")
+        message = "Este produto ficou indisponível e foi removido do carrinho."
+        category = "warning"
     else:
         cart[product_key] = min(quantity, product.stock)
         if quantity > product.stock:
-            flash(f"A quantidade foi ajustada ao estoque disponível: {product.stock} unidade(s).", "warning")
+            message = f"A quantidade foi ajustada ao estoque disponível: {product.stock} unidade(s)."
+            category = "warning"
         else:
-            flash("Quantidade atualizada.", "success")
+            message = "Quantidade atualizada."
+            category = "success"
 
     session["cart"] = cart
+    if is_ajax:
+        previous_coupon_id = session.get("checkout_coupon_id")
+        items, subtotal = _build_cart_items()
+        context = _build_quantity_update_context(
+            items,
+            subtotal,
+            previous_coupon_id,
+        )
+        return jsonify(
+            success=True,
+            message=message,
+            category=category,
+            cart_count=get_cart_count(),
+            cart_content_html=render_template(
+                "auth/partials/cart_contents.html",
+                items=items,
+                subtotal=subtotal,
+                **context,
+            ),
+        )
+
+    flash(message, category)
     return redirect(url_for("cart.view_cart"))
 
 

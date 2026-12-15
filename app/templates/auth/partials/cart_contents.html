@@ -1,0 +1,89 @@
+{% if items %}
+<div class="cart-layout">
+    <section class="cart-items" aria-label="Produtos no carrinho">
+        {% for item in items %}
+        <article class="cart-item">
+            <a class="cart-item-image" href="{{ url_for('products.detail', product_id=item.product.id) }}" aria-label="Ver {{ item.product.name }}">
+                <img src="{{ url_for('static', filename=item.product.image) }}" alt="{{ item.product.name }}" loading="lazy">
+            </a>
+            <div class="cart-item-main">
+                <span class="cart-item-category">{{ item.product.category }}</span>
+                <h2><a href="{{ url_for('products.detail', product_id=item.product.id) }}">{{ item.product.name }}</a></h2>
+                <p class="cart-item-unit-price">R$ {{ "%.2f"|format(item.product.price|float)|replace(".", ",") }} cada</p>
+
+                <div class="cart-item-controls">
+                    <form class="cart-quantity-form" method="post" action="{{ url_for('cart.update_quantity', product_id=item.product.id) }}">
+                        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                        <label class="visually-hidden" for="quantity-{{ item.product.id }}">Quantidade de {{ item.product.name }}</label>
+                        <input id="quantity-{{ item.product.id }}" type="number" name="quantity" min="1" max="{{ item.product.stock }}" value="{{ item.quantity }}" required>
+                    </form>
+                    <form method="post" action="{{ url_for('cart.remove_item', product_id=item.product.id) }}">
+                        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                        <button class="cart-remove-button" type="submit">Remover</button>
+                    </form>
+                </div>
+            </div>
+            <div class="cart-item-total">
+                <span>Subtotal</span>
+                <strong>R$ {{ "%.2f"|format(item.subtotal|float)|replace(".", ",") }}</strong>
+            </div>
+        </article>
+        {% endfor %}
+    </section>
+
+    <aside class="cart-summary" aria-label="Resumo do carrinho">
+        <h2>Resumo do pedido</h2>
+
+        <section class="cart-summary-products" aria-label="Produtos adicionados">
+            <div class="cart-summary-products-heading">Produtos ({{ cart_count }})</div>
+            {% for item in items %}
+            <div class="cart-summary-product">
+                <div class="cart-summary-product-details">
+                    <div class="cart-summary-product-title">
+                        <span class="cart-summary-product-name">{{ item.product.name }}</span>
+                        {% if item.quantity > 1 %}
+                        <span class="cart-summary-product-quantity">{{ item.quantity }}x</span>
+                        {% endif %}
+                    </div>
+                    <small>R$ {{ "%.2f"|format(item.product.price|float)|replace(".", ",") }} cada</small>
+                </div>
+                <strong>R$ {{ "%.2f"|format(item.subtotal|float)|replace(".", ",") }}</strong>
+            </div>
+            {% endfor %}
+        </section>
+
+        <div class="cart-summary-row cart-summary-total">
+            <span>Subtotal</span>
+            <strong>R$ {{ "%.2f"|format(subtotal|float)|replace(".", ",") }}</strong>
+        </div>
+        <section class="checkout-coupon-panel" id="couponPanel" aria-labelledby="couponTitle">
+            {% include "auth/checkout/partials/coupon_panel_content.html" %}
+        </section>
+
+        <div id="checkoutCouponSummary" aria-live="polite">
+            {% include "auth/checkout/partials/coupon_summary.html" %}
+        </div>
+        <p class="cart-summary-note">Escolha a entrega e confirme a opção de pagamento demonstrativa na próxima etapa.</p>
+        <a class="cart-checkout-button" href="{{ url_for('checkout.address') }}">Finalizar compra</a>
+        <a class="cart-continue-button" href="{{ url_for('home') }}#produtos">Continuar comprando</a>
+        {% if current_user.is_authenticated %}
+        <p class="cart-checkout-note">Sua conta já está identificada. Continue para informar o endereço de entrega.</p>
+        {% else %}
+        <p class="cart-checkout-note">Você entrará ou criará sua conta somente ao finalizar a compra. Seus produtos permanecerão no carrinho durante o processo.</p>
+        {% endif %}
+        <form method="post" action="{{ url_for('cart.clear_cart') }}">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+            <button class="cart-clear-button" type="submit">Limpar carrinho</button>
+        </form>
+    </aside>
+</div>
+{% else %}
+<section class="cart-empty">
+    <div class="cart-empty-icon" aria-hidden="true">
+        <svg viewBox="0 0 24 24"><path d="M3 4h2l2.1 11.1a2 2 0 0 0 2 1.6h8.2a2 2 0 0 0 1.9-1.4L21 8H6" /><circle cx="10" cy="20" r="1" /><circle cx="18" cy="20" r="1" /></svg>
+    </div>
+    <h2>Seu carrinho está vazio</h2>
+    <p>Explore o catálogo e adicione os produtos que deseja levar.</p>
+    <a href="{{ url_for('home') }}#produtos">Explorar produtos</a>
+</section>
+{% endif %}

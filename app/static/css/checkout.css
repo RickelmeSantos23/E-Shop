@@ -9,6 +9,7 @@
     justify-content: space-between;
     gap: 1rem;
 }
+.checkout-topbar-actions { display: flex; align-items: center; gap: 1.25rem; }
 .checkout-back-link {
     color: var(--eshop-blue);
     font-size: .82rem;
@@ -199,6 +200,7 @@
 }
 @media (max-width: 560px) {
     .checkout-topbar-inner { min-height: 66px; }
+    .checkout-topbar-actions { gap: .65rem; }
     .checkout-back-link { font-size: .72rem; }
     .checkout-address-form { grid-template-columns: 1fr; }
     .checkout-field-full,

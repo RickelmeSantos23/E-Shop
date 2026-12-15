@@ -1,14 +1,19 @@
 (function () {
     "use strict";
 
-    var couponPanel = document.getElementById("couponPanel");
-    var couponSummary = document.getElementById("checkoutCouponSummary");
-
-    if (!couponPanel || !couponSummary || typeof fetch !== "function") {
+    if (
+        !document.getElementById("couponPanel")
+        || !document.getElementById("checkoutCouponSummary")
+        || typeof fetch !== "function"
+    ) {
         return;
     }
 
     function showRequestError(message) {
+        var couponPanel = document.getElementById("couponPanel");
+        if (!couponPanel) {
+            return;
+        }
         var feedback = couponPanel.querySelector(".checkout-coupon-feedback");
         if (!feedback) {
             feedback = document.createElement("p");
@@ -67,6 +72,12 @@
 
                 if (!data.coupon_panel_html || !data.coupon_summary_html) {
                     throw new Error(data.message || "A resposta do servidor veio incompleta.");
+                }
+
+                var couponPanel = document.getElementById("couponPanel");
+                var couponSummary = document.getElementById("checkoutCouponSummary");
+                if (!couponPanel || !couponSummary) {
+                    throw new Error("Não foi possível localizar o resumo atual do carrinho.");
                 }
 
                 couponPanel.innerHTML = data.coupon_panel_html;

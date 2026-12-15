@@ -31,7 +31,10 @@
                 <span class="brand-symbol" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M13.2 2.8 5.5 13h5.4l-.2 8.2L18.5 11h-5.4l.1-8.2Z" /></svg></span>
                 <span class="brand-copy"><strong>E-Shop<span>.</span></strong><small>TECNOLOGIA</small></span>
             </a>
-            <a class="checkout-back-link" href="{{ url_for('cart.view_cart') }}">Voltar ao carrinho</a>
+            <div class="checkout-topbar-actions">
+                {% include "auth/partials/account_menu.html" %}
+                <a class="checkout-back-link" href="{{ url_for('cart.view_cart') }}">Voltar ao carrinho</a>
+            </div>
         </div>
     </header>
 

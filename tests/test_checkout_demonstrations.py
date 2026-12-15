@@ -195,6 +195,7 @@ class CheckoutDemonstrationTests(unittest.TestCase):
         checkout_page = self.client.get("/finalizar-compra")
         self.assertEqual(checkout_page.status_code, 200)
         self.assertIn(b'id="checkoutPaymentForm"', checkout_page.data)
+        self.assertIn(b"account-menu", checkout_page.data)
 
         payment = self.client.post(
             "/finalizar-compra/pagamento",
@@ -209,6 +210,83 @@ class CheckoutDemonstrationTests(unittest.TestCase):
         )
         with self.client.session_transaction() as state:
             self.assertEqual(state.get("checkout_payment_method"), "cartao")
+
+    def test_ajax_quantity_update_clamps_stock_and_recalculates_coupon_shipping(self):
+        self.set_cart(self.product_id)
+        coupon = self.client.post(
+            "/finalizar-compra/cupom",
+            data={"coupon_code": "TESTE20", "return_to": "cart"},
+            headers=self.ajax_headers,
+        )
+        self.assertTrue(coupon.get_json()["success"])
+
+        with self.client.session_transaction() as state:
+            state["checkout_shipping_method"] = "padrao"
+            state["checkout_payment_method"] = "cartao"
+
+        response = self.client.post(
+            f"/carrinho/atualizar/{self.product_id}",
+            data={"quantity": "99"},
+            headers=self.ajax_headers,
+        )
+
+        self.assertEqual(response.status_code, 200)
+        result = response.get_json()
+        self.assertTrue(result["success"])
+        self.assertEqual(result["cart_count"], 5)
+        self.assertIn('value="5"', result["cart_content_html"])
+        self.assertIn("R$ 1250,00", result["cart_content_html"])
+        self.assertIn("R$ 20,00", result["cart_content_html"])
+        self.assertIn("R$ 19,90", result["cart_content_html"])
+        self.assertIn("R$ 1249,90", result["cart_content_html"])
+        self.assertIn("Cartão de crédito", result["cart_content_html"])
+
+        with self.client.session_transaction() as state:
+            self.assertEqual(state["cart"], {str(self.product_id): 5})
+            self.assertEqual(state["checkout_shipping_method"], "padrao")
+            self.assertEqual(state["checkout_payment_method"], "cartao")
+
+        invalid_quantity = self.client.post(
+            f"/carrinho/atualizar/{self.product_id}",
+            data={"quantity": "0"},
+            headers=self.ajax_headers,
+        )
+        self.assertEqual(invalid_quantity.status_code, 422)
+        self.assertFalse(invalid_quantity.get_json()["success"])
+
+    def test_account_menu_can_switch_to_existing_login_flow_and_preserve_cart(self):
+        self.set_cart(self.product_id)
+        login = self.client.post(
+            "/login",
+            data={
+                "email": "checkout@example.com",
+                "password": "Passw0rd!",
+            },
+        )
+        self.assertEqual(login.status_code, 302)
+
+        cart_page = self.client.get("/carrinho")
+        self.assertIn(b"checkout-test", cart_page.data)
+        self.assertIn(b"checkout@example.com", cart_page.data)
+        self.assertIn("Adicionar conta".encode(), cart_page.data)
+
+        for path in ("/", f"/produto/{self.product_id}"):
+            page = self.client.get(path)
+            self.assertEqual(page.status_code, 200)
+            self.assertIn(b"account-menu", page.data)
+
+        switch_account = self.client.post(
+            "/logout",
+            data={"next": "/login"},
+        )
+        self.assertEqual(switch_account.status_code, 302)
+        self.assertEqual(switch_account.headers["Location"], "/login")
+
+        with self.client.session_transaction() as state:
+            self.assertNotIn("_user_id", state)
+            self.assertEqual(state["cart"], {str(self.product_id): 1})
+
+        self.assertEqual(self.client.get("/login").status_code, 200)
 
 
 if __name__ == "__main__":
