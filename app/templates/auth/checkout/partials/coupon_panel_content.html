@@ -29,12 +29,14 @@
         </span>
     </div>
     <form method="post" action="{{ url_for('checkout.remove_coupon') }}" class="checkout-coupon-remove-form">
+        <input type="hidden" name="return_to" value="{{ coupon_return_to|default('checkout', true) }}">
         <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
         <button type="submit" class="checkout-coupon-remove">Remover</button>
     </form>
 </div>
 {% else %}
 <form method="post" action="{{ url_for('checkout.apply_coupon') }}" class="checkout-coupon-form">
+    <input type="hidden" name="return_to" value="{{ coupon_return_to|default('checkout', true) }}">
     <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
     <label class="visually-hidden" for="couponCode">Código do cupom</label>
     <input

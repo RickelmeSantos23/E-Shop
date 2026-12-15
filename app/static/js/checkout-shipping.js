@@ -114,6 +114,18 @@
                 updateSelectedOption(data.selected_shipping_id);
                 feedback.replaceChildren();
 
+                var paymentForm = document.getElementById("checkoutPaymentForm");
+                if (paymentForm) {
+                    paymentForm.dataset.paymentEnabled = "true";
+                    paymentForm.querySelectorAll('input[name="payment_method"], button[type="submit"]').forEach(function (control) {
+                        control.disabled = false;
+                    });
+                }
+                var paymentUnavailable = document.getElementById("checkoutPaymentUnavailable");
+                if (paymentUnavailable) {
+                    paymentUnavailable.hidden = true;
+                }
+
                 var strong = document.createElement("strong");
                 strong.textContent = data.selected_shipping_name + " selecionada.";
                 feedback.appendChild(strong);

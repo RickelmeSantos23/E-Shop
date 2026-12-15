@@ -1,12 +1,19 @@
-from datetime import datetime
-from decimal import Decimal, ROUND_HALF_UP
-
 from flask import Blueprint, flash, jsonify, redirect, render_template, request, session, url_for
 from flask_login import current_user, login_required
 
 from app.cart.routes import _build_cart_items
 from app.checkout.forms import DeliveryAddressForm
 from app.checkout.models import Coupon, UserAddress
+from app.checkout.services import (
+    DEMO_PAYMENT_OPTIONS,
+    DEMO_SHIPPING_OPTIONS,
+    calculate_coupon_discount as _calculate_coupon_discount,
+    coupon_problem as _coupon_problem,
+    find_payment_option as _find_payment_option,
+    find_shipping_option as _find_shipping_option,
+    get_applied_coupon as _get_applied_coupon,
+    get_demo_coupons,
+)
 from app.extensions import db
 
 
@@ -14,96 +21,17 @@ checkout_bp = Blueprint("checkout", __name__)
 
 # Valores exclusivamente demonstrativos. Não são consultados em transportadoras.
 DEMO_ORIGIN_POSTAL_CODE = "00000-000"
-DEMO_SHIPPING_OPTIONS = (
-    {
-        "id": "economica",
-        "name": "Entrega econômica",
-        "description": "Para quem pode esperar um pouco mais",
-        "delivery_estimate": "7 a 10 dias úteis",
-        "price": Decimal("14.90"),
-    },
-    {
-        "id": "padrao",
-        "name": "Entrega padrão",
-        "description": "Equilíbrio entre prazo e preço",
-        "delivery_estimate": "4 a 6 dias úteis",
-        "price": Decimal("19.90"),
-    },
-    {
-        "id": "expressa",
-        "name": "Entrega expressa",
-        "description": "Opção demonstrativa mais rápida",
-        "delivery_estimate": "2 a 3 dias úteis",
-        "price": Decimal("29.90"),
-    },
-)
-
-CENT = Decimal("0.01")
-
-
-def _find_shipping_option(option_id):
-    return next(
-        (option for option in DEMO_SHIPPING_OPTIONS if option["id"] == option_id),
-        None,
-    )
-
-
-def _coupon_problem(coupon, subtotal):
-    """Return a validation message, or None when the coupon can be applied."""
-    if not coupon or not coupon.active:
-        return "Esse cupom não existe ou está indisponível."
-
-    now = datetime.utcnow()
-    if coupon.valid_from and now < coupon.valid_from:
-        return "Esse cupom ainda não está válido."
-    if coupon.expires_at and now > coupon.expires_at:
-        return "A validade desse cupom terminou."
-    if coupon.discount_type not in {"percentage", "fixed"}:
-        return "A regra desse cupom está inválida."
-    if coupon.discount_value <= 0:
-        return "A regra desse cupom está inválida."
-    minimum_subtotal = coupon.minimum_subtotal or Decimal("0.00")
-    if minimum_subtotal > 0 and subtotal < minimum_subtotal:
-        minimum = f"R$ {minimum_subtotal:.2f}".replace(".", ",")
-        return (
-            "Você não atingiu o valor mínimo para utilizar o cupom. "
-            f"O subtotal mínimo é {minimum}."
-        )
-
-    return None
-
-
-def _calculate_coupon_discount(coupon, subtotal):
-    if coupon.discount_type == "percentage":
-        discount = subtotal * coupon.discount_value / Decimal("100")
-    else:
-        discount = coupon.discount_value
-
-    if coupon.maximum_discount is not None:
-        discount = min(discount, coupon.maximum_discount)
-
-    return min(discount, subtotal).quantize(CENT, rounding=ROUND_HALF_UP)
-
-
-def _get_applied_coupon(subtotal, notify_invalid=True):
-    coupon_id = session.get("checkout_coupon_id")
-    if not coupon_id:
-        return None, Decimal("0.00")
-
-    coupon = db.session.get(Coupon, coupon_id)
-    problem = _coupon_problem(coupon, subtotal)
-    if problem:
-        session.pop("checkout_coupon_id", None)
-        if notify_invalid:
-            flash(f"O cupom aplicado foi removido: {problem}", "warning")
-        return None, Decimal("0.00")
-
-    return coupon, _calculate_coupon_discount(coupon, subtotal)
 
 
 def _is_ajax_request():
     """Identify requests sent by the checkout JavaScript."""
     return request.headers.get("X-Requested-With") == "XMLHttpRequest"
+
+
+def _coupon_return_url():
+    if request.form.get("return_to") == "cart":
+        return url_for("cart.view_cart")
+    return url_for("checkout.address")
 
 
 def _coupon_ajax_response(message_type, message, subtotal, coupon_code=""):
@@ -115,14 +43,13 @@ def _coupon_ajax_response(message_type, message, subtotal, coupon_code=""):
     selected_shipping = _find_shipping_option(
         session.get("checkout_shipping_method")
     )
-    estimated_total = None
+    selected_payment = _find_payment_option(
+        session.get("checkout_payment_method")
+    )
+    estimated_total = subtotal - coupon_discount
     if selected_shipping:
-        estimated_total = subtotal - coupon_discount + selected_shipping["price"]
+        estimated_total += selected_shipping["price"]
 
-    demo_coupons = Coupon.query.filter(
-        Coupon.code.in_(["TESTE10", "TESTE20"]),
-        Coupon.active.is_(True),
-    ).order_by(Coupon.code.asc()).all()
     coupon_feedback = {"type": message_type, "message": message}
 
     coupon_panel_html = render_template(
@@ -130,13 +57,15 @@ def _coupon_ajax_response(message_type, message, subtotal, coupon_code=""):
         coupon_feedback=coupon_feedback,
         applied_coupon=applied_coupon,
         coupon_discount=coupon_discount,
-        demo_coupons=demo_coupons,
+        demo_coupons=get_demo_coupons(),
+        coupon_return_to=request.form.get("return_to", "checkout"),
     )
     coupon_summary_html = render_template(
         "auth/checkout/partials/coupon_summary.html",
         applied_coupon=applied_coupon,
         coupon_discount=coupon_discount,
         selected_shipping=selected_shipping,
+        selected_payment=selected_payment,
         estimated_total=estimated_total,
     )
 
@@ -155,6 +84,8 @@ def address():
     if not items:
         session.pop("checkout_shipping_method", None)
         session.pop("checkout_coupon_id", None)
+        session.pop("checkout_coupon_feedback", None)
+        session.pop("checkout_payment_method", None)
         flash("Adicione pelo menos um produto antes de finalizar a compra.", "warning")
         return redirect(url_for("cart.view_cart"))
 
@@ -214,11 +145,17 @@ def address():
     if session.get("checkout_shipping_method") and not selected_shipping:
         session.pop("checkout_shipping_method", None)
 
+    selected_payment = _find_payment_option(
+        session.get("checkout_payment_method")
+    )
+    if session.get("checkout_payment_method") and not selected_payment:
+        session.pop("checkout_payment_method", None)
+
     applied_coupon, coupon_discount = _get_applied_coupon(subtotal)
     coupon_feedback = session.pop("checkout_coupon_feedback", None)
-    estimated_total = None
+    estimated_total = subtotal - coupon_discount
     if selected_shipping:
-        estimated_total = subtotal - coupon_discount + selected_shipping["price"]
+        estimated_total += selected_shipping["price"]
 
     return render_template(
         "auth/checkout/address.html",
@@ -228,25 +165,26 @@ def address():
         saved_address=bool(saved_address),
         shipping_options=DEMO_SHIPPING_OPTIONS,
         selected_shipping=selected_shipping,
+        payment_options=DEMO_PAYMENT_OPTIONS,
+        selected_payment=selected_payment,
         estimated_total=estimated_total,
         demo_origin_postal_code=DEMO_ORIGIN_POSTAL_CODE,
         applied_coupon=applied_coupon,
         coupon_discount=coupon_discount,
         coupon_feedback=coupon_feedback,
-        demo_coupons=Coupon.query.filter(
-            Coupon.code.in_(["TESTE10", "TESTE20"]),
-            Coupon.active.is_(True),
-        ).order_by(Coupon.code.asc()).all(),
+        coupon_return_to="checkout",
+        demo_coupons=get_demo_coupons(),
     )
 
 
 @checkout_bp.route("/finalizar-compra/cupom", methods=["POST"])
-@login_required
 def apply_coupon():
     items, subtotal = _build_cart_items()
     is_ajax = _is_ajax_request()
     if not items:
         session.pop("checkout_coupon_id", None)
+        session.pop("checkout_shipping_method", None)
+        session.pop("checkout_payment_method", None)
         if is_ajax:
             return jsonify(redirect=url_for("cart.view_cart"))
         flash("Seu carrinho está vazio. Adicione produtos antes de aplicar um cupom.", "warning")
@@ -261,7 +199,7 @@ def apply_coupon():
             "type": "error",
             "message": message,
         }
-        return redirect(url_for("checkout.address") + "#couponPanel")
+        return redirect(_coupon_return_url() + "#couponPanel")
 
     coupon = Coupon.query.filter(db.func.upper(Coupon.code) == code).first()
     problem = _coupon_problem(coupon, subtotal)
@@ -272,7 +210,7 @@ def apply_coupon():
             "type": "error",
             "message": problem,
         }
-        return redirect(url_for("checkout.address") + "#couponPanel")
+        return redirect(_coupon_return_url() + "#couponPanel")
 
     session["checkout_coupon_id"] = coupon.id
     discount = _calculate_coupon_discount(coupon, subtotal)
@@ -285,11 +223,10 @@ def apply_coupon():
         "type": "success",
         "message": message,
     }
-    return redirect(url_for("checkout.address") + "#couponPanel")
+    return redirect(_coupon_return_url() + "#couponPanel")
 
 
 @checkout_bp.route("/finalizar-compra/cupom/remover", methods=["POST"])
-@login_required
 def remove_coupon():
     _items, subtotal = _build_cart_items()
     is_ajax = _is_ajax_request()
@@ -302,7 +239,7 @@ def remove_coupon():
         "type": "success",
         "message": message,
     }
-    return redirect(url_for("checkout.address") + "#couponPanel")
+    return redirect(_coupon_return_url() + "#couponPanel")
 
 
 @checkout_bp.route("/finalizar-compra/frete", methods=["POST"])
@@ -314,6 +251,7 @@ def select_shipping():
     if not items:
         session.pop("checkout_shipping_method", None)
         session.pop("checkout_coupon_id", None)
+        session.pop("checkout_payment_method", None)
         if is_ajax:
             return jsonify(
                 success=False,
@@ -391,11 +329,15 @@ def select_shipping():
             notify_invalid=False,
         )
         estimated_total = subtotal - coupon_discount + option["price"]
+        selected_payment = _find_payment_option(
+            session.get("checkout_payment_method")
+        )
         coupon_summary_html = render_template(
             "auth/checkout/partials/coupon_summary.html",
             applied_coupon=applied_coupon,
             coupon_discount=coupon_discount,
             selected_shipping=option,
+            selected_payment=selected_payment,
             estimated_total=estimated_total,
         )
 
@@ -426,4 +368,80 @@ def select_shipping():
         f"{option['name']} selecionada. Preço e prazo são apenas demonstrativos.",
         "success",
     )
+    return redirect(url_for("checkout.address"))
+
+
+@checkout_bp.route("/finalizar-compra/pagamento", methods=["POST"])
+@login_required
+def select_payment():
+    items, subtotal = _build_cart_items()
+    is_ajax = _is_ajax_request()
+
+    if not items:
+        session.pop("checkout_shipping_method", None)
+        session.pop("checkout_coupon_id", None)
+        session.pop("checkout_payment_method", None)
+        if is_ajax:
+            return jsonify(
+                success=False,
+                redirect=url_for("cart.view_cart"),
+                message="Seu carrinho está vazio. Adicione produtos antes de continuar.",
+            ), 400
+        flash("Seu carrinho está vazio. Adicione produtos antes de continuar.", "warning")
+        return redirect(url_for("cart.view_cart"))
+
+    saved_address_id = session.get("checkout_address_id")
+    saved_address = UserAddress.query.filter_by(
+        id=saved_address_id,
+        user_id=current_user.id,
+    ).first() if saved_address_id else None
+    selected_shipping = _find_shipping_option(
+        session.get("checkout_shipping_method")
+    )
+
+    if not saved_address or not selected_shipping:
+        message = "Salve o endereço e escolha uma entrega antes de selecionar o pagamento."
+        if is_ajax:
+            return jsonify(success=False, message=message), 409
+        flash(message, "warning")
+        return redirect(url_for("checkout.address"))
+
+    option = _find_payment_option(request.form.get("payment_method", ""))
+    if not option:
+        message = "Selecione uma forma de pagamento demonstrativa válida."
+        if is_ajax:
+            return jsonify(success=False, message=message), 400
+        flash(message, "error")
+        return redirect(url_for("checkout.address"))
+
+    session["checkout_payment_method"] = option["id"]
+
+    applied_coupon, coupon_discount = _get_applied_coupon(
+        subtotal,
+        notify_invalid=False,
+    )
+    estimated_total = subtotal - coupon_discount + selected_shipping["price"]
+    coupon_summary_html = render_template(
+        "auth/checkout/partials/coupon_summary.html",
+        applied_coupon=applied_coupon,
+        coupon_discount=coupon_discount,
+        selected_shipping=selected_shipping,
+        selected_payment=option,
+        estimated_total=estimated_total,
+    )
+    message = (
+        f"{option['name']} selecionado para demonstração. "
+        "Nenhum pagamento será realizado."
+    )
+
+    if is_ajax:
+        return jsonify(
+            success=True,
+            message=message,
+            selected_payment_id=option["id"],
+            selected_payment_name=option["name"],
+            coupon_summary_html=coupon_summary_html,
+        )
+
+    flash(message, "success")
     return redirect(url_for("checkout.address"))

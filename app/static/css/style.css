@@ -2,19 +2,29 @@
 
 :root {
     color-scheme: light;
-    --page-bg: #f4f6fa;
-    --surface: #ffffff;
-    --surface-soft: #edf1f7;
-    --text: #17243a;
-    --text-soft: #66748a;
-    --line: #dfe5ee;
-    --navy: #0b1830;
-    --navy-light: #142747;
-    --blue: #087df5;
-    --blue-hover: #0069d9;
-    --purple: #7955e8;
-    --header-bg: #ffffff;
-    --nav-bg: #101e36;
+    --color-primary: #6D28D9;
+    --color-primary-hover: #5B21B6;
+    --color-primary-rgb: 109, 40, 217;
+    --color-secondary: #312E81;
+    --color-highlight: #EDE9FE;
+    --color-highlight-surface: var(--color-highlight);
+    --color-accent: #10B981;
+    --color-accent-text: #047857;
+    --color-accent-ink: #111827;
+    --color-offer: #F59E0B;
+    --page-bg: #F8F9FA;
+    --surface: #FFFFFF;
+    --surface-soft: #EDE9FE;
+    --text: #111827;
+    --text-soft: #4B5563;
+    --line: #E5E7EB;
+    --navy: #312E81;
+    --navy-light: #312E81;
+    --blue: #6D28D9;
+    --blue-hover: #5B21B6;
+    --purple: #312E81;
+    --header-bg: #FFFFFF;
+    --nav-bg: #312E81;
     --hero-text: #ffffff;
     --shadow: 0 12px 32px rgba(16, 35, 65, 0.08);
 }
@@ -29,6 +39,10 @@ html[data-theme="dark"] {
     --line: #26354b;
     --header-bg: #0e192b;
     --nav-bg: #111d31;
+    --blue: #C4B5FD;
+    --purple: #C4B5FD;
+    --color-highlight-surface: #211C4F;
+    --color-accent-text: #10B981;
     --shadow: 0 14px 34px rgba(0, 0, 0, 0.22);
 }
 
@@ -58,6 +72,11 @@ a {
 button,
 input {
     font: inherit;
+}
+
+button {
+    border-radius: 8px;
+    transition: background-color 0.2s ease, color 0.2s ease, border-color 0.2s ease;
 }
 
 button,
@@ -95,7 +114,7 @@ svg {
 /* ===== FAIXA SUPERIOR ===== */
 
 .announcement-bar {
-    background: #0b1830;
+    background: var(--color-secondary);
     color: #dbe8fa;
     font-size: 11px;
     letter-spacing: 0.09em;
@@ -110,7 +129,7 @@ svg {
 }
 
 .announcement-content a {
-    color: #8fc9ff;
+    color: var(--color-highlight);
     letter-spacing: 0;
     transition: color 0.2s ease;
 }
@@ -181,7 +200,8 @@ svg {
     display: grid;
     place-items: center;
     border: 0;
-    background: var(--blue);
+    border-radius: 8px;
+    background: var(--color-primary);
     color: #ffffff;
     cursor: pointer;
     transition: background-color 0.2s ease;
@@ -229,7 +249,7 @@ svg {
     padding: 0 4px;
     display: inline-grid;
     place-items: center;
-    background: var(--blue);
+    background: var(--color-primary);
     color: #ffffff;
     border-radius: 20px;
     font-size: 10px;
@@ -241,6 +261,7 @@ svg {
     display: grid;
     place-items: center;
     border: 1px solid var(--line);
+    border-radius: 8px;
     background: transparent;
     color: var(--text);
     cursor: pointer;
@@ -310,7 +331,7 @@ html[data-theme="dark"] .moon-icon {
     right: 20px;
     bottom: 0;
     height: 2px;
-    background: linear-gradient(90deg, var(--blue), var(--purple));
+    background: var(--color-primary);
     transform: scaleX(0);
     transform-origin: left;
     transition: transform 0.25s ease;
@@ -339,10 +360,9 @@ html[data-theme="dark"] .moon-icon {
     display: flex;
     align-items: center;
     overflow: hidden;
-    background-color: #07142a;
-    background-image:
-        linear-gradient(90deg, rgba(4, 12, 29, 0.97) 0%, rgba(4, 12, 29, 0.82) 34%, rgba(4, 12, 29, 0.15) 76%, rgba(4, 12, 29, 0.04) 100%),
-        url("../images/banner_principal.png");
+    background-color: var(--color-secondary);
+    background-image: url("../images/banner_principal.png");
+    background-blend-mode: multiply;
     background-position: center;
     background-size: cover;
     color: var(--hero-text);
@@ -371,7 +391,7 @@ html[data-theme="dark"] .moon-icon {
 .hero-eyebrow,
 .section-kicker {
     display: inline-block;
-    color: #55baff;
+    color: var(--color-accent);
     font-size: 11px;
     font-weight: 800;
     letter-spacing: 0.15em;
@@ -393,7 +413,7 @@ html[data-theme="dark"] .moon-icon {
 
 .hero h1 span {
     display: block;
-    color: #39aaff;
+    color: var(--color-highlight);
 }
 
 .hero p {
@@ -418,11 +438,13 @@ html[data-theme="dark"] .moon-icon {
     align-items: center;
     justify-content: center;
     gap: 15px;
-    background: linear-gradient(105deg, #087df5, #2469e8 58%, #7755e8);
+    border: 0;
+    border-radius: 8px;
+    background: var(--color-primary);
     color: #ffffff;
     font-size: 14px;
     font-weight: 700;
-    transition: transform 0.25s ease, box-shadow 0.25s ease, filter 0.25s ease;
+    transition: transform 0.25s ease, box-shadow 0.25s ease, background-color 0.25s ease;
 }
 
 .btn-primary svg {
@@ -432,9 +454,9 @@ html[data-theme="dark"] .moon-icon {
 }
 
 .btn-primary:hover {
+    background: var(--color-primary-hover);
     transform: translateY(-3px);
-    box-shadow: 0 10px 26px rgba(8, 125, 245, 0.3);
-    filter: brightness(1.08);
+    box-shadow: 0 10px 26px rgba(49, 46, 129, 0.3);
 }
 
 .btn-primary:hover svg {
@@ -450,8 +472,8 @@ html[data-theme="dark"] .moon-icon {
 }
 
 .hero-secondary-link:hover {
-    color: #65c2ff;
-    border-color: #65c2ff;
+    color: var(--color-highlight);
+    border-color: var(--color-highlight);
 }
 
 .hero-benefits {
@@ -472,7 +494,7 @@ html[data-theme="dark"] .moon-icon {
 .hero-benefits svg {
     width: 16px;
     height: 16px;
-    color: #69bdff;
+    color: var(--color-accent);
 }
 
 @keyframes hero-enter {
@@ -747,11 +769,12 @@ html[data-theme="dark"] .moon-icon {
 }
 
 .badge-featured {
-    background: var(--blue);
+    background: var(--color-primary);
 }
 
 .badge-offer {
-    background: var(--purple);
+    background: var(--color-offer);
+    color: var(--color-accent-ink);
 }
 
 .product-info {
@@ -804,14 +827,15 @@ html[data-theme="dark"] .moon-icon {
     display: grid;
     place-items: center;
     border: 0;
-    background: var(--blue);
+    border-radius: 8px;
+    background: var(--color-primary);
     color: #ffffff;
     cursor: pointer;
     transition: background-color 0.2s ease, transform 0.2s ease;
 }
 
 .add-cart:hover {
-    background: var(--purple);
+    background: var(--color-primary-hover);
     transform: translateY(-2px);
 }
 
@@ -829,7 +853,7 @@ html[data-theme="dark"] .moon-icon {
 
 .main-footer {
     padding: 35px 0;
-    background: #0b1830;
+    background: var(--color-secondary);
     color: #dce7f6;
 }
 

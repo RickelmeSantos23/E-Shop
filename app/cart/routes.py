@@ -3,6 +3,12 @@ from urllib.parse import urlsplit
 
 from flask import Blueprint, flash, jsonify, redirect, render_template, request, session, url_for
 
+from app.checkout.services import (
+    find_payment_option,
+    find_shipping_option,
+    get_applied_coupon,
+    get_demo_coupons,
+)
 from app.products.models import Product
 
 
@@ -118,10 +124,44 @@ def _build_cart_items():
 @cart_bp.route("/carrinho")
 def view_cart():
     items, subtotal = _build_cart_items()
+    if items:
+        applied_coupon, coupon_discount = get_applied_coupon(subtotal)
+        selected_shipping = find_shipping_option(
+            session.get("checkout_shipping_method")
+        )
+        selected_payment = find_payment_option(
+            session.get("checkout_payment_method")
+        )
+        if session.get("checkout_shipping_method") and not selected_shipping:
+            session.pop("checkout_shipping_method", None)
+        if session.get("checkout_payment_method") and not selected_payment:
+            session.pop("checkout_payment_method", None)
+    else:
+        session.pop("checkout_coupon_id", None)
+        session.pop("checkout_coupon_feedback", None)
+        session.pop("checkout_shipping_method", None)
+        session.pop("checkout_payment_method", None)
+        applied_coupon = None
+        coupon_discount = Decimal("0.00")
+        selected_shipping = None
+        selected_payment = None
+
+    estimated_total = subtotal - coupon_discount
+    if selected_shipping:
+        estimated_total += selected_shipping["price"]
+
     return render_template(
         "auth/cart.html",
         items=items,
         subtotal=subtotal,
+        applied_coupon=applied_coupon,
+        coupon_discount=coupon_discount,
+        selected_shipping=selected_shipping,
+        selected_payment=selected_payment,
+        estimated_total=estimated_total,
+        coupon_feedback=session.pop("checkout_coupon_feedback", None),
+        coupon_return_to="cart",
+        demo_coupons=get_demo_coupons(),
     )
 
 
@@ -206,5 +246,9 @@ def remove_item(product_id):
 @cart_bp.route("/carrinho/limpar", methods=["POST"])
 def clear_cart():
     session["cart"] = {}
+    session.pop("checkout_coupon_id", None)
+    session.pop("checkout_coupon_feedback", None)
+    session.pop("checkout_shipping_method", None)
+    session.pop("checkout_payment_method", None)
     flash("Seu carrinho foi limpo.", "success")
     return redirect(url_for("cart.view_cart"))

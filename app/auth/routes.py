@@ -117,6 +117,9 @@ def logout():
     logout_user()
     session.pop("checkout_address_id", None)
     session.pop("checkout_coupon_id", None)
+    session.pop("checkout_coupon_feedback", None)
+    session.pop("checkout_shipping_method", None)
+    session.pop("checkout_payment_method", None)
     if saved_cart is not None:
         session["cart"] = saved_cart
 

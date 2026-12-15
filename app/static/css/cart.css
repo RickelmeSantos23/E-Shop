@@ -91,6 +91,7 @@
 .cart-clear-button {
     padding: .4rem .55rem;
     border: 0;
+    border-radius: 8px;
     background: transparent;
     color: var(--eshop-blue);
     font: inherit;
@@ -130,14 +131,14 @@
     width: 100%;
     padding: .7rem 1rem;
     border-radius: 8px;
-    background: var(--eshop-gradient);
+    background: var(--color-primary);
     color: #fff;
     font-size: .8rem;
     font-weight: 750;
-    transition: filter .2s ease, transform .2s ease;
+    transition: background-color .2s ease, transform .2s ease;
 }
 .cart-continue-button:hover,
-.cart-empty a:hover { filter: brightness(1.08); transform: translateY(-1px); }
+.cart-empty a:hover { background: var(--color-primary-hover); transform: translateY(-1px); }
 .cart-checkout-note { margin: .8rem 0 0; color: var(--eshop-muted); font-size: .68rem; line-height: 1.5; text-align: center; }
 .cart-clear-button { width: 100%; margin-top: .65rem; color: var(--eshop-muted); }
 
@@ -157,7 +158,7 @@
     place-items: center;
     margin: 0 auto 1rem;
     border-radius: 12px;
-    background: rgba(37, 99, 235, .09);
+    background: var(--color-highlight-surface);
     color: var(--eshop-blue);
 }
 .cart-empty-icon svg { width: 1.7rem; height: 1.7rem; }
@@ -228,7 +229,7 @@
     min-height: 1.2rem;
     padding: .08rem .38rem;
     border-radius: 5px;
-    background: rgba(37, 99, 235, .09);
+    background: var(--color-highlight-surface);
     color: var(--eshop-blue);
     font-size: .67rem;
     font-weight: 800;
@@ -262,10 +263,10 @@
     padding: .75rem 1rem;
     border: 0;
     border-radius: 8px;
-    background: var(--eshop-gradient);
+    background: var(--color-primary);
     color: #fff;
     font-size: .82rem;
     font-weight: 800;
-    transition: filter .18s ease, transform .18s ease;
+    transition: background-color .18s ease, transform .18s ease;
 }
-.cart-checkout-button:hover { filter: brightness(1.08); transform: translateY(-1px); }
+.cart-checkout-button:hover { background: var(--color-primary-hover); transform: translateY(-1px); }

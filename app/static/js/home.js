@@ -288,6 +288,26 @@ document.addEventListener('DOMContentLoaded', function () {
         if (mobileInput && sourceInput !== mobileInput) mobileInput.value = value;
     }
 
+    function resetProductFilters() {
+        activeCategory = '';
+        offersOnly = false;
+        if (desktopInput) desktopInput.value = '';
+        if (mobileInput) mobileInput.value = '';
+
+        var params = new URLSearchParams(window.location.search);
+        params.delete('search');
+        params.delete('category');
+        params.delete('offers');
+        var query = params.toString();
+        window.history.replaceState(
+            window.history.state,
+            '',
+            window.location.pathname + (query ? '?' + query : '') + window.location.hash
+        );
+
+        applyProductFilters();
+    }
+
     if (desktopInput) {
         desktopInput.addEventListener('input', function () {
             syncSearchInputs(desktopInput.value, desktopInput);
@@ -333,21 +353,13 @@ document.addEventListener('DOMContentLoaded', function () {
 
     showAllLinks.forEach(function (link) {
         link.addEventListener('click', function () {
-            activeCategory = '';
-            offersOnly = false;
-            if (desktopInput) desktopInput.value = '';
-            if (mobileInput) mobileInput.value = '';
-            applyProductFilters();
+            resetProductFilters();
         });
     });
 
     if (clearFiltersButton) {
         clearFiltersButton.addEventListener('click', function () {
-            activeCategory = '';
-            offersOnly = false;
-            if (desktopInput) desktopInput.value = '';
-            if (mobileInput) mobileInput.value = '';
-            applyProductFilters();
+            resetProductFilters();
         });
     }
 

@@ -5,16 +5,28 @@
 </div>
 {% endif %}
 
-{% if selected_shipping %}
 <div class="checkout-summary-shipping">
-    <span>Frete · {{ selected_shipping.name }}</span>
+    <span>Frete{% if selected_shipping %} · {{ selected_shipping.name }}{% endif %}</span>
+    {% if selected_shipping %}
     <strong>R$ {{ "%.2f"|format(selected_shipping.price|float)|replace(".", ",") }}</strong>
+    {% else %}
+    <strong>A definir</strong>
+    {% endif %}
 </div>
 <div class="checkout-summary-total checkout-summary-grand-total">
-    <span>Total estimado</span>
+    <span>{% if selected_shipping %}Total estimado{% else %}Total parcial (sem frete){% endif %}</span>
     <strong>R$ {{ "%.2f"|format(estimated_total|float)|replace(".", ",") }}</strong>
 </div>
-<p class="checkout-summary-demo-note">Total demonstrativo. O valor não representa uma cobrança real.</p>
-{% else %}
-<p>Salve o endereço e escolha uma opção de entrega para visualizar o total estimado.</p>
+<p class="checkout-summary-demo-note">
+    {% if selected_shipping %}
+    Total demonstrativo. Nenhuma cobrança será realizada.
+    {% else %}
+    Frete definido na etapa de entrega; este total parcial ainda não o inclui.
+    {% endif %}
+</p>
+{% if selected_payment %}
+<div class="checkout-summary-payment">
+    <span>Pagamento demonstrativo</span>
+    <strong>{{ selected_payment.name }}</strong>
+</div>
 {% endif %}

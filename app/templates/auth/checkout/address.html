@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <meta name="theme-color" content="#0b1b3f">
+    <meta name="theme-color" content="#312E81">
     <meta name="description" content="Informe o endereço de entrega do seu pedido na E-Shop.">
     <title>Endereço de entrega | E-Shop</title>
     <script>
@@ -204,6 +204,63 @@
                             {% endif %}
                         </p>
                     </section>
+
+                    <section class="checkout-payment-section" aria-labelledby="paymentTitle">
+                        <div class="checkout-payment-heading">
+                            <div>
+                                <span class="checkout-card-kicker">PAGAMENTO</span>
+                                <h3 id="paymentTitle">Como você prefere pagar?</h3>
+                            </div>
+                            <span class="checkout-demo-badge">Demonstrativo</span>
+                        </div>
+
+                        <p class="checkout-payment-notice">
+                            Escolha apenas uma opção para visualizar o fluxo. Não informe dados financeiros:
+                            nenhum pagamento ou pedido será criado.
+                        </p>
+
+                        <form
+                            method="post"
+                            action="{{ url_for('checkout.select_payment') }}"
+                            class="checkout-payment-form"
+                            id="checkoutPaymentForm"
+                            data-selected-payment="{{ selected_payment.id if selected_payment else '' }}"
+                            data-payment-enabled="{{ 'true' if selected_shipping else 'false' }}"
+                        >
+                            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                            <div class="checkout-payment-options" role="radiogroup" aria-label="Forma de pagamento demonstrativa">
+                                {% for option in payment_options %}
+                                <label class="checkout-payment-option{% if selected_payment and selected_payment.id == option.id %} is-selected{% endif %}">
+                                    <input
+                                        type="radio"
+                                        name="payment_method"
+                                        value="{{ option.id }}"
+                                        {% if selected_payment and selected_payment.id == option.id %}checked{% endif %}
+                                        {% if not selected_shipping %}disabled{% endif %}
+                                        required
+                                    >
+                                    <span class="checkout-payment-option-copy">
+                                        <strong>{{ option.name }}</strong>
+                                        <small>{{ option.description }}</small>
+                                    </span>
+                                </label>
+                                {% endfor %}
+                            </div>
+                            <button type="submit" class="checkout-payment-submit" {% if not selected_shipping %}disabled{% endif %}>
+                                Confirmar opção demonstrativa
+                            </button>
+                        </form>
+                        <p
+                            class="checkout-payment-feedback"
+                            id="checkoutPaymentFeedback"
+                            role="status"
+                            aria-live="polite"
+                            {% if not selected_payment %}hidden{% endif %}
+                        >{% if selected_payment %}{{ selected_payment.name }} selecionado. Nenhum pagamento será realizado.{% endif %}</p>
+                        <p class="checkout-payment-notice" id="checkoutPaymentUnavailable"{% if selected_shipping %} hidden{% endif %}>
+                            Selecione uma modalidade de entrega para liberar as opções demonstrativas de pagamento.
+                        </p>
+                    </section>
                     {% endif %}
                 </section>
 
@@ -232,7 +289,7 @@
                     <div id="checkoutCouponSummary" aria-live="polite">
                         {% include "auth/checkout/partials/coupon_summary.html" %}
                     </div>
-                    <p>As formas de pagamento serão apresentadas em uma etapa futura. Os cupons e valores desta etapa são demonstrativos.</p>
+                    <p>Frete, descontos e formas de pagamento são demonstrativos. A opção escolhida não gera pedido nem cobrança.</p>
                     <a href="{{ url_for('cart.view_cart') }}">Revisar carrinho</a>
                 </aside>
             </div>
@@ -245,5 +302,6 @@
     <script src="{{ url_for('static', filename='js/checkout.js') }}" defer></script>
     <script src="{{ url_for('static', filename='js/checkout-coupons.js') }}" defer></script>
     <script src="{{ url_for('static', filename='js/checkout-shipping.js') }}" defer></script>
+    <script src="{{ url_for('static', filename='js/checkout-payment.js') }}" defer></script>
 </body>
 </html>

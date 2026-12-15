@@ -11,10 +11,11 @@ Projeto de uma loja virtual de tecnologia desenvolvido com Flask, Python, SQLite
 - Cadastro, login e logout, com senhas protegidas por hash.
 - Proteção CSRF nos formulários enviados por POST.
 - Carrinho de compras em sessão, com validação do estoque disponível.
+- Aplicação de cupons demonstrativos no carrinho e no checkout, com atualização do resumo sem recarregar a página.
 - Checkout para usuários autenticados, com validação e salvamento do endereço utilizado na compra.
 - Consulta de CEP pelo ViaCEP, com possibilidade de preenchimento manual.
-- Cupons de demonstração e cálculo de desconto.
 - Opções de frete ilustrativas, sem consulta a transportadoras.
+- Seleção demonstrativa de PIX, cartão ou boleto, sem coleta de dados financeiros ou cobrança.
 - Tema claro/escuro e ajustes para telas menores.
 
 ## Tecnologias
@@ -104,7 +105,7 @@ requirements.txt   # Dependências Python
 ## Limitações conhecidas
 
 - O frete e os cupons são simulados para demonstração; não existe integração com transportadoras.
-- O checkout ainda não cria pedidos nem realiza cobranças. A integração com Mercado Pago não está ativa, apesar de a biblioteca e as variáveis de configuração estarem preparadas.
+- A seleção de pagamento é apenas demonstrativa. O checkout ainda não cria pedidos nem realiza cobranças. A integração com Mercado Pago não está ativa, apesar de a biblioteca e as variáveis de configuração estarem preparadas.
 - A newsletter ainda não envia nem armazena inscrições.
 - A área completa de Minha Conta e a interface para listar e gerenciar endereços ainda não foram implementadas.
 - Alguns links de redes sociais e dados de contato do rodapé ainda são provisórios e precisam ser substituídos pelos destinos oficiais.

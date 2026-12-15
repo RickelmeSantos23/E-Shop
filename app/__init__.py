@@ -1,8 +1,9 @@
 import os
+
 from flask import Flask, render_template
 
+from app.extensions import bcrypt, csrf, db, login_manager
 from config import Config
-from app.extensions import db, login_manager, bcrypt, csrf
 
 
 def create_app():
@@ -24,13 +25,12 @@ def create_app():
 
     # Imports locais evitam dependências circulares durante a criação do app.
     from app.auth.models import User
-    from app.products.models import Product
     from app.auth.routes import auth
-    from app.products.routes import products_bp
     from app.cart.routes import cart_bp, get_cart_count
-    from app.checkout.models import Coupon, UserAddress
     from app.checkout.routes import checkout_bp
     from app.checkout.seed import seed_demo_coupons
+    from app.products.models import Product
+    from app.products.routes import products_bp
 
     @login_manager.user_loader
     def load_user(user_id):

@@ -7,7 +7,6 @@ Execute uma vez, a partir da raiz do projeto, com: python -m app.products.seed
 from app.extensions import db
 from app.products.models import Product
 
-
 products = [
     {
         "name": "Controle Gamer",
