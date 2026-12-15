@@ -1,6 +1,23 @@
 (function () {
     "use strict";
 
+    var completeOrderForm = document.getElementById("checkoutCompleteOrderForm");
+    if (completeOrderForm) {
+        completeOrderForm.addEventListener("submit", function (event) {
+            if (completeOrderForm.dataset.submitting === "true") {
+                event.preventDefault();
+                return;
+            }
+
+            var completeButton = completeOrderForm.querySelector('button[type="submit"]');
+            completeOrderForm.dataset.submitting = "true";
+            if (completeButton) {
+                completeButton.disabled = true;
+                completeButton.textContent = "Registrando pedido...";
+            }
+        });
+    }
+
     var postalCode = document.getElementById("postal_code");
     var status = document.getElementById("cepLookupStatus");
     var lookupButton = document.getElementById("lookupPostalCode");
@@ -14,6 +31,16 @@
     var city = document.getElementById("city");
     var state = document.getElementById("state");
     var currentRequest = null;
+    var currentRequestPostalCode = null;
+    var addressFields = [street, neighborhood, city, state];
+
+    addressFields.forEach(function (field) {
+        if (field) {
+            field.addEventListener("input", function () {
+                field.setAttribute("data-user-edited", "true");
+            });
+        }
+    });
 
     function onlyDigits(value) {
         return (value || "").replace(/\D/g, "");
@@ -28,14 +55,9 @@
     }
 
     function fillField(field, value) {
-        if (field) {
+        if (field && field.getAttribute("data-user-edited") !== "true") {
             field.value = value || "";
         }
-    }
-
-    var initialPostalCode = onlyDigits(postalCode.value);
-    if (/^\d{8}$/.test(initialPostalCode)) {
-        postalCode.setAttribute("data-last-lookup", initialPostalCode);
     }
 
     function restoreLookupButton() {
@@ -45,31 +67,54 @@
         }
     }
 
+    function cancelCurrentRequest() {
+        if (!currentRequest) {
+            return;
+        }
+
+        var request = currentRequest;
+        currentRequest = null;
+        currentRequestPostalCode = null;
+        request.abort();
+        restoreLookupButton();
+    }
+
+    var initialPostalCode = onlyDigits(postalCode.value);
+
     function lookupPostalCode(forceLookup) {
         var postalCodeValue = onlyDigits(postalCode.value);
 
         if (!postalCodeValue) {
+            cancelCurrentRequest();
             showStatus("", "");
             return;
         }
 
         if (!/^\d{8}$/.test(postalCodeValue)) {
+            cancelCurrentRequest();
             showStatus("O CEP precisa ter 8 números. Você também pode preencher o endereço manualmente.", "error");
             return;
         }
 
-        if (!forceLookup && postalCode.getAttribute("data-last-lookup") === postalCodeValue) {
+        if (currentRequest && currentRequestPostalCode === postalCodeValue) {
+            return;
+        }
+
+        if (postalCode.getAttribute("data-last-lookup") === postalCodeValue) {
+            return;
+        }
+
+        if (!forceLookup && initialPostalCode === postalCodeValue) {
             return;
         }
 
         if (currentRequest) {
-            currentRequest.abort();
-            currentRequest = null;
-            restoreLookupButton();
+            cancelCurrentRequest();
         }
 
         var request = new XMLHttpRequest();
         currentRequest = request;
+        currentRequestPostalCode = postalCodeValue;
         if (lookupButton) {
             lookupButton.disabled = true;
             lookupButton.textContent = "Consultando...";
@@ -85,6 +130,7 @@
             }
 
             currentRequest = null;
+            currentRequestPostalCode = null;
             restoreLookupButton();
 
             if (request.status < 200 || request.status >= 300) {
@@ -117,6 +163,7 @@
         request.onerror = function () {
             if (currentRequest === request) {
                 currentRequest = null;
+                currentRequestPostalCode = null;
                 restoreLookupButton();
                 showStatus("Falha na conexão com o serviço de CEP. Preencha o endereço manualmente.", "error");
             }
@@ -125,6 +172,7 @@
         request.ontimeout = function () {
             if (currentRequest === request) {
                 currentRequest = null;
+                currentRequestPostalCode = null;
                 restoreLookupButton();
                 showStatus("A consulta demorou demais. Você pode preencher o endereço manualmente.", "error");
             }
@@ -141,6 +189,13 @@
 
     postalCode.addEventListener("blur", function () {
         lookupPostalCode(false);
+    });
+
+    postalCode.addEventListener("input", function () {
+        if (currentRequest && currentRequestPostalCode !== onlyDigits(postalCode.value)) {
+            cancelCurrentRequest();
+            showStatus("", "");
+        }
     });
 
     if (lookupButton) {

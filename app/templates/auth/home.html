@@ -416,77 +416,163 @@
                             aria-hidden="true">→</span></a>
                 </div>
 
-                <div class="catalog-filter-bar">
-                    <p id="catalogFilterStatus" aria-live="polite">Exibindo {{ products|length }} produto{% if products|length != 1 %}s{% endif %}</p>
-                    <button class="filter-clear is-hidden" id="clearProductFilters" type="button">Limpar filtros</button>
-                </div>
-
-                <div class="product-grid" id="productGrid">
-                    {% for product in products %}
-                    <article class="product-card" data-product-card
-                        data-category="{{ product.category|lower }}"
-                        data-offer="{{ 'true' if product.badge == 'offer' else 'false' }}"
-                        data-search-text="{{ (product.name ~ ' ' ~ product.description ~ ' ' ~ product.category)|lower }}">
-                        <a class="product-card-overlay-link"
-                            href="{{ url_for('products.detail', product_id=product.id) }}"
-                            aria-label="Ver detalhes de {{ product.name }}"></a>
-                        <div class="product-media">
-                            {% if product.badge %}
-                            <span
-                                class="product-badge{% if product.badge == 'offer' %} product-badge-offer{% endif %}">
-                                {% if product.badge == 'offer' %}Oferta
-                                {% elif product.badge == 'featured' %}Destaque
-                                {% else %}{{ product.badge }}{% endif %}
-                            </span>
-                            {% endif %}
-                            <img src="{{ url_for('static', filename=product.image) }}" alt="{{ product.name }}"
-                                loading="lazy"
-                                onerror="this.style.display='none'; this.nextElementSibling.hidden=false;">
-                            <span class="product-image-fallback" hidden><span>{{ product.category }}</span></span>
+                {% set offer_count = products|selectattr('badge', 'equalto', 'offer')|list|length %}
+                {% set in_stock_count = products|selectattr('stock', 'gt', 0)|list|length %}
+                <div class="catalog-layout">
+                    <aside class="catalog-sidebar" id="catalogFilterSidebar" aria-label="Filtros do catálogo">
+                        <div class="catalog-sidebar-heading">
+                            <h3>Filtros</h3>
+                            <button class="catalog-filter-close" id="mobileFilterClose" type="button"
+                                aria-label="Fechar filtros">
+                                <svg viewBox="0 0 24 24" aria-hidden="true">
+                                    <path d="m6 6 12 12M18 6 6 18" />
+                                </svg>
+                            </button>
                         </div>
-                        <div class="product-card-body">
-                            <span class="product-category">{{ product.category }}</span>
-                            <h3>{{ product.name }}</h3>
-                            <p>{{ product.description }}</p>
-                            <div class="product-card-bottom">
-                                <div class="product-price-wrap">
-                                    <div class="product-prices">
-                                        <strong>R$ {{ "%.2f"|format(product.price|float)|replace(".", ",") }}</strong>
+
+                        <section class="catalog-filter-group" aria-labelledby="catalogCategoryTitle">
+                            <h4 id="catalogCategoryTitle">Categorias</h4>
+                            <nav class="catalog-category-filters" aria-label="Filtrar por categoria">
+                                {% for category in categories %}
+                                <a href="#produtos" data-category-filter="{{ category.name|lower }}"
+                                    data-category-name="{{ category.name }}">
+                                    <span>{{ category.name }}</span>
+                                    <span class="catalog-filter-count">({{ category.count }})</span>
+                                </a>
+                                {% endfor %}
+                                <a href="#produtos" data-offer-filter>
+                                    <span>Ofertas</span>
+                                    <span class="catalog-filter-count">({{ offer_count }})</span>
+                                </a>
+                            </nav>
+                        </section>
+
+                        <section class="catalog-filter-group" aria-labelledby="catalogPriceTitle">
+                            <h4 id="catalogPriceTitle">Preço e disponibilidade</h4>
+                            <div class="catalog-filter-controls" id="catalogFilterControls"
+                                data-filter-url="{{ url_for('products.filter_catalog') }}">
+                                <label class="catalog-filter-field" for="catalogMinPrice">
+                                    <span>Preço mínimo</span>
+                                    <input id="catalogMinPrice" type="number" min="0" step="0.01" inputmode="decimal"
+                                        placeholder="R$ 0,00">
+                                </label>
+                                <label class="catalog-filter-field" for="catalogMaxPrice">
+                                    <span>Preço máximo</span>
+                                    <input id="catalogMaxPrice" type="number" min="0" step="0.01" inputmode="decimal"
+                                        placeholder="Sem limite">
+                                </label>
+                                <label class="catalog-filter-checkbox" for="catalogInStock">
+                                    <input id="catalogInStock" type="checkbox">
+                                    <span>Disponível em estoque <small>({{ in_stock_count }})</small></span>
+                                </label>
+                                <label class="catalog-filter-field" for="catalogSort">
+                                    <span>Ordenar por</span>
+                                    <select id="catalogSort">
+                                        <option value="recommended">Recomendados</option>
+                                        <option value="price_asc">Menor preço</option>
+                                        <option value="price_desc">Maior preço</option>
+                                        <option value="name_asc">Nome (A–Z)</option>
+                                    </select>
+                                </label>
+                            </div>
+                        </section>
+
+                        <button class="catalog-filter-done" id="mobileFilterDone" type="button">Ver produtos</button>
+                    </aside>
+
+                    <button class="catalog-filter-backdrop" id="catalogFilterBackdrop" type="button"
+                        aria-label="Fechar filtros" hidden></button>
+
+                    <div class="catalog-results">
+                        <div class="catalog-mobile-toolbar">
+                            <button class="catalog-filter-open" id="mobileFilterOpen" type="button"
+                                aria-controls="catalogFilterSidebar" aria-expanded="false">
+                                <svg viewBox="0 0 24 24" aria-hidden="true">
+                                    <path d="M4 6h16M7 12h10m-7 6h4" />
+                                    <circle cx="8" cy="6" r="1.5" />
+                                    <circle cx="15" cy="12" r="1.5" />
+                                    <circle cx="12" cy="18" r="1.5" />
+                                </svg>
+                                Filtrar
+                            </button>
+                        </div>
+
+                        <div class="catalog-filter-bar">
+                            <p id="catalogFilterStatus" aria-live="polite">Exibindo {{ products|length }} produto{% if products|length != 1 %}s{% endif %}</p>
+                            <button class="filter-clear is-hidden" id="clearProductFilters" type="button">Limpar filtros</button>
+                        </div>
+                        <div class="active-filter-chips" id="activeCatalogFilters"
+                            role="group" aria-label="Filtros aplicados" hidden></div>
+
+                        <div class="product-grid" id="productGrid">
+                            {% for product in products %}
+                            <article class="product-card" data-product-card
+                                data-product-id="{{ product.id }}"
+                                data-category="{{ product.category|lower }}"
+                                data-offer="{{ 'true' if product.badge == 'offer' else 'false' }}"
+                                data-search-text="{{ (product.name ~ ' ' ~ product.description ~ ' ' ~ product.category)|lower }}">
+                                <a class="product-card-overlay-link"
+                                    href="{{ url_for('products.detail', product_id=product.id) }}"
+                                    aria-label="Ver detalhes de {{ product.name }}"></a>
+                                <div class="product-media">
+                                    {% if product.badge %}
+                                    <span
+                                        class="product-badge{% if product.badge == 'offer' %} product-badge-offer{% endif %}">
+                                        {% if product.badge == 'offer' %}Oferta
+                                        {% elif product.badge == 'featured' %}Destaque
+                                        {% else %}{{ product.badge }}{% endif %}
+                                    </span>
+                                    {% endif %}
+                                    <img src="{{ url_for('static', filename=product.image) }}" alt="{{ product.name }}"
+                                        loading="lazy"
+                                        onerror="this.style.display='none'; this.nextElementSibling.hidden=false;">
+                                    <span class="product-image-fallback" hidden><span>{{ product.category }}</span></span>
+                                </div>
+                                <div class="product-card-body">
+                                    <span class="product-category">{{ product.category }}</span>
+                                    <h3>{{ product.name }}</h3>
+                                    <p>{{ product.description }}</p>
+                                    <div class="product-card-bottom">
+                                        <div class="product-price-wrap">
+                                            <div class="product-prices">
+                                                <strong>R$ {{ "%.2f"|format(product.price|float)|replace(".", ",") }}</strong>
+                                            </div>
+                                        </div>
+                                    </div>
+                                    <div class="product-actions">
+                                        <form class="product-add-form" method="post"
+                                            action="{{ url_for('cart.add_to_cart', product_id=product.id) }}">
+                                            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                                            <input type="hidden" name="quantity" value="1">
+                                            <input type="hidden" name="next" value="{{ request.full_path }}#produtos">
+                                            <button class="btn-add" type="submit" {% if product.stock <= 0 %}disabled{% endif %}
+                                                aria-label="Adicionar {{ product.name }} ao carrinho">
+                                                <svg viewBox="0 0 24 24" aria-hidden="true">
+                                                    <path d="M3 4h2l2.1 11.1a2 2 0 0 0 2 1.6h8.2a2 2 0 0 0 1.9-1.4L21 8H6" />
+                                                    <circle cx="10" cy="20" r="1" />
+                                                    <circle cx="18" cy="20" r="1" />
+                                                    <path d="M12 5v6m-3-3h6" />
+                                                </svg>
+                                                {% if product.stock > 0 %}Adicionar{% else %}Indisponível{% endif %}
+                                            </button>
+                                        </form>
+                                        <a class="btn-icon-outline"
+                                            href="{{ url_for('products.detail', product_id=product.id) }}"
+                                            aria-label="Ver detalhes de {{ product.name }}">
+                                            <svg viewBox="0 0 24 24" aria-hidden="true">
+                                                <path d="M5 12h14m-6-6 6 6-6 6" />
+                                            </svg>
+                                        </a>
                                     </div>
                                 </div>
-                            </div>
-                            <div class="product-actions">
-                                <form class="product-add-form" method="post"
-                                    action="{{ url_for('cart.add_to_cart', product_id=product.id) }}">
-                                    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
-                                    <input type="hidden" name="quantity" value="1">
-                                    <input type="hidden" name="next" value="{{ request.full_path }}#produtos">
-                                    <button class="btn-add" type="submit" {% if product.stock <= 0 %}disabled{% endif %}
-                                        aria-label="Adicionar {{ product.name }} ao carrinho">
-                                        <svg viewBox="0 0 24 24" aria-hidden="true">
-                                            <path d="M3 4h2l2.1 11.1a2 2 0 0 0 2 1.6h8.2a2 2 0 0 0 1.9-1.4L21 8H6" />
-                                            <circle cx="10" cy="20" r="1" />
-                                            <circle cx="18" cy="20" r="1" />
-                                            <path d="M12 5v6m-3-3h6" />
-                                        </svg>
-                                        {% if product.stock > 0 %}Adicionar{% else %}Indisponível{% endif %}
-                                    </button>
-                                </form>
-                                <a class="btn-icon-outline"
-                                    href="{{ url_for('products.detail', product_id=product.id) }}"
-                                    aria-label="Ver detalhes de {{ product.name }}">
-                                    <svg viewBox="0 0 24 24" aria-hidden="true">
-                                        <path d="M5 12h14m-6-6 6 6-6 6" />
-                                    </svg>
-                                </a>
-                            </div>
+                            </article>
+                            {% else %}
+                            <p class="empty-products">Nenhum produto disponível no momento.</p>
+                            {% endfor %}
                         </div>
-                    </article>
-                    {% else %}
-                    <p class="empty-products">Nenhum produto disponível no momento.</p>
-                    {% endfor %}
+                        <p class="search-empty is-hidden" id="searchEmpty">Nenhum produto encontrado com esses filtros.</p>
+                    </div>
                 </div>
-                <p class="search-empty is-hidden" id="searchEmpty">Nenhum produto encontrado com esses filtros.</p>
             </div>
         </section>
 
