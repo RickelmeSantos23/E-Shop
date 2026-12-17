@@ -24,6 +24,26 @@
 .detail-breadcrumb a:hover { color: var(--eshop-purple); }
 .detail-breadcrumb [aria-current="page"] { color: var(--eshop-text); font-weight: 600; }
 
+.product-order-context { margin: -.55rem 0 1.25rem; }
+.product-order-context-link {
+    display: inline-flex;
+    min-height: 2.5rem;
+    align-items: center;
+    padding: .5rem .75rem;
+    border: 1px solid var(--eshop-line);
+    border-radius: 7px;
+    color: var(--eshop-blue);
+    font-size: .74rem;
+    font-weight: 700;
+    line-height: 1.45;
+    text-decoration: none;
+}
+.product-order-context-link:hover { border-color: var(--eshop-blue); }
+.product-order-context-link:focus-visible {
+    outline: 2px solid var(--color-primary);
+    outline-offset: 2px;
+}
+
 .product-detail {
     display: grid;
     grid-template-columns: minmax(0, 1.05fr) minmax(0, .95fr);

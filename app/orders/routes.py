@@ -3,6 +3,7 @@ from flask_login import current_user, login_required
 from sqlalchemy.orm import selectinload
 
 from app.orders.models import Order
+from app.products.models import Product
 
 
 orders_bp = Blueprint("orders", __name__)
@@ -52,4 +53,22 @@ def detail(order_id):
         .filter_by(id=order_id, user_id=current_user.id)
         .first_or_404()
     )
-    return render_template("auth/orders/detail.html", order=order)
+    item_product_ids = {
+        item.product_id for item in order.items if item.product_id is not None
+    }
+    active_product_ids = set()
+    if item_product_ids:
+        active_product_ids = {
+            product_id
+            for (product_id,) in Product.query.with_entities(Product.id)
+            .filter(
+                Product.id.in_(item_product_ids),
+                Product.active.is_(True),
+            )
+            .all()
+        }
+    return render_template(
+        "auth/orders/detail.html",
+        order=order,
+        active_product_ids=active_product_ids,
+    )

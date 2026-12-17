@@ -99,6 +99,20 @@
 .order-item strong { color: var(--eshop-text); font-size: .75rem; }
 .order-item span { color: var(--color-accent-text); font-size: .68rem; }
 .order-item b { color: var(--color-accent-text); font-size: .75rem; white-space: nowrap; }
+.order-item-product-link {
+    width: fit-content;
+    color: var(--eshop-blue);
+    font-size: .67rem;
+    font-weight: 700;
+    text-decoration: underline;
+    text-underline-offset: .15em;
+}
+.order-item-product-link:hover { color: var(--color-primary); }
+.order-item-product-link:focus-visible {
+    outline: 2px solid var(--color-primary);
+    outline-offset: 2px;
+}
+.order-item-product-unavailable { color: var(--eshop-muted); font-size: .66rem; }
 .order-totals {
     display: grid;
     gap: .55rem;

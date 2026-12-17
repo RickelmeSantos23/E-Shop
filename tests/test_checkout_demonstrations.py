@@ -492,6 +492,18 @@ class CheckoutDemonstrationTests(unittest.TestCase):
         self.assertIn(b"+55 (11) 99999-9999", purchases.data)
         self.assertIn("Nenhuma cobrança ou envio real".encode(), purchases.data)
 
+        receipt = self.client.get(f"/conta/pedidos/{order_id}")
+        self.assertEqual(receipt.status_code, 200)
+        self.assertIn("Produto de teste".encode(), receipt.data)
+        self.assertIn(
+            "Página do produto indisponível".encode(),
+            receipt.data,
+        )
+        self.assertNotIn(
+            f'href="/produto/{self.product_id}?order_id={order_id}"'.encode(),
+            receipt.data,
+        )
+
     def test_ajax_quantity_update_clamps_stock_and_recalculates_coupon_shipping(self):
         self.set_cart(self.product_id)
         coupon = self.client.post(
@@ -998,12 +1010,60 @@ class CheckoutDemonstrationTests(unittest.TestCase):
         ):
             with self.subTest(expected=expected):
                 self.assertIn(expected.encode(), receipt.data)
+        for account_path in (
+            "/conta/compras",
+            "/conta/historico",
+            "/conta/enderecos",
+            "/conta/perguntas",
+            "/conta/opinioes",
+        ):
+            with self.subTest(account_path=account_path):
+                self.assertIn(f'href="{account_path}"'.encode(), receipt.data)
+        self.assertIn(
+            f'href="/produto/{self.product_id}?order_id={own_order_id}"'.encode(),
+            receipt.data,
+        )
         self.assertNotIn(b"Produto com nome alterado", receipt.data)
         self.assertNotIn(b"Rua atualizada", receipt.data)
         self.assertNotIn(b"Campinas", receipt.data)
         self.assertEqual(
             self.client.get(f"/conta/pedidos/{other_order_id}").status_code,
             404,
+        )
+
+        product_page = self.client.get(
+            f"/produto/{self.product_id}?order_id={own_order_id}"
+        )
+        self.assertEqual(product_page.status_code, 200)
+        self.assertIn(
+            f'href="/conta/pedidos/{own_order_id}"'.encode(),
+            product_page.data,
+        )
+
+        another_users_context = self.client.get(
+            f"/produto/{self.product_id}?order_id={other_order_id}"
+        )
+        self.assertEqual(another_users_context.status_code, 200)
+        self.assertNotIn(
+            f'href="/conta/pedidos/{other_order_id}"'.encode(),
+            another_users_context.data,
+        )
+
+        with self.app.app_context():
+            product = self.db.session.get(self.Product, self.product_id)
+            product.active = False
+            self.db.session.commit()
+
+        inactive_product_receipt = self.client.get(
+            f"/conta/pedidos/{own_order_id}"
+        )
+        self.assertIn(
+            "Página do produto indisponível".encode(),
+            inactive_product_receipt.data,
+        )
+        self.assertNotIn(
+            f'href="/produto/{self.product_id}?order_id={own_order_id}"'.encode(),
+            inactive_product_receipt.data,
         )
 
     def test_invalid_stock_or_payment_does_not_create_order_or_clear_cart(self):

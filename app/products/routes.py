@@ -4,6 +4,7 @@ from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import selectinload
 
 from app.extensions import db
+from app.orders.models import Order, OrderItem
 from app.products.forms import AnswerForm, OpinionForm, QuestionForm
 from app.products.models import Product, ProductAnswer, ProductOpinion, ProductQuestion
 from app.products.services import filter_catalog_products
@@ -73,6 +74,21 @@ def detail(product_id):
     if product is None:
         abort(404)
 
+    receipt_order_id = None
+    context_order_id = request.args.get("order_id", type=int)
+    if current_user.is_authenticated and context_order_id:
+        receipt_order = (
+            Order.query.join(OrderItem, OrderItem.order_id == Order.id)
+            .filter(
+                Order.id == context_order_id,
+                Order.user_id == current_user.id,
+                OrderItem.product_id == product.id,
+            )
+            .first()
+        )
+        if receipt_order:
+            receipt_order_id = receipt_order.id
+
     opinion_sort = request.args.get("opinion_sort", "recent")
     if opinion_sort not in OPINION_SORT_OPTIONS:
         abort(400, description="Opção de ordenação de opiniões inválida.")
@@ -136,6 +152,7 @@ def detail(product_id):
     return render_template(
         "auth/products/detail.html",
         product=product,
+        receipt_order_id=receipt_order_id,
         categories=categories,
         questions=questions,
         question_status=question_status,

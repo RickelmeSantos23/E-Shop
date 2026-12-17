@@ -148,6 +148,14 @@
                 <span aria-current="page">{{ product.name }}</span>
             </nav>
 
+            {% if receipt_order_id %}
+            <p class="product-order-context">
+                <a class="product-order-context-link" href="{{ url_for('orders.detail', order_id=receipt_order_id) }}">
+                    Voltar ao comprovante demonstrativo do pedido #{{ receipt_order_id }}
+                </a>
+            </p>
+            {% endif %}
+
             <section class="product-detail" aria-labelledby="productName">
                 <div class="detail-image-wrap">
                     <img

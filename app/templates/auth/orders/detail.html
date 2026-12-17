@@ -75,6 +75,11 @@
                             <div>
                                 <strong>{{ item.product_name }}</strong>
                                 <span>{{ item.quantity }} × R$ {{ "%.2f"|format(item.unit_price)|replace(".", ",") }}</span>
+                                {% if item.product_id in active_product_ids %}
+                                <a class="order-item-product-link" href="{{ url_for('products.detail', product_id=item.product_id, order_id=order.id) }}">Ver produto atual</a>
+                                {% else %}
+                                <small class="order-item-product-unavailable">Página do produto indisponível</small>
+                                {% endif %}
                             </div>
                             <b>R$ {{ "%.2f"|format(item.line_subtotal)|replace(".", ",") }}</b>
                         </div>
