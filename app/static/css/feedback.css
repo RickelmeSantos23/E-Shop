@@ -24,7 +24,7 @@
 
 .feedback-count,
 .feedback-rating {
-    color: var(--color-secondary);
+    color: var(--eshop-blue);
     font-size: .78rem;
     font-weight: 750;
 }
@@ -188,17 +188,17 @@
 .feedback-secondary-link {
     border-color: var(--eshop-line);
     background: var(--eshop-surface);
-    color: var(--color-secondary);
+    color: var(--eshop-blue);
 }
 
 .feedback-secondary-link:hover {
-    border-color: var(--color-primary);
-    color: var(--color-primary);
+    border-color: var(--eshop-blue);
+    color: var(--eshop-blue);
 }
 
 .feedback-danger-button {
     background: transparent;
-    color: #b91c1c;
+    color: var(--color-danger-text);
 }
 
 .feedback-danger-button:hover {
@@ -250,14 +250,14 @@
 }
 
 .feedback-text-link {
-    color: var(--color-primary);
+    color: var(--eshop-blue);
     font-size: .78rem;
     font-weight: 700;
     text-decoration: none;
 }
 
 .feedback-text-link:hover {
-    color: var(--color-primary-hover);
+    color: var(--eshop-blue);
     text-decoration: underline;
 }
 
@@ -270,7 +270,7 @@
 }
 
 .feedback-login-note a {
-    color: var(--color-primary);
+    color: var(--eshop-blue);
     font-weight: 700;
 }
 
@@ -309,7 +309,7 @@
 }
 
 .feedback-error {
-    color: #b91c1c;
+    color: var(--color-danger-text);
     font-size: .78rem;
 }
 

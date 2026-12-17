@@ -100,8 +100,7 @@
 }
 .cart-update-feedback.is-success { border-color: var(--eshop-blue); }
 .cart-update-feedback.is-warning { border-color: var(--color-offer); }
-.cart-update-feedback.is-error { border-color: #DC2626; color: #B91C1C; }
-html[data-theme="dark"] .cart-update-feedback.is-error { color: #FCA5A5; }
+.cart-update-feedback.is-error { border-color: #DC2626; color: var(--color-danger-text); }
 .cart-remove-button,
 .cart-clear-button {
     padding: .4rem .55rem;

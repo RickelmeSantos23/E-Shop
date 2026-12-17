@@ -140,7 +140,7 @@
 .checkout-input::placeholder { color: var(--eshop-muted); opacity: .75; }
 .checkout-input-short { max-width: 210px; }
 .checkout-field-hint { color: var(--eshop-muted); font-size: .68rem; }
-.checkout-field-error { color: #c04444; font-size: .7rem; line-height: 1.4; }
+.checkout-field-error { color: var(--color-danger-text); font-size: .7rem; line-height: 1.4; }
 .checkout-phone-control {
     display: grid;
     grid-template-columns: minmax(130px, .85fr) minmax(0, 1.4fr);
@@ -164,7 +164,7 @@
 .checkout-address-feedback.is-error {
     border-color: rgba(192, 68, 68, .3);
     background: rgba(192, 68, 68, .06);
-    color: #c04444;
+    color: var(--color-danger-text);
 }
 .checkout-address-feedback[hidden] { display: none; }
 .checkout-submit {
@@ -249,7 +249,7 @@
 .checkout-cep-status:empty { display: none; }
 .checkout-cep-status.is-loading { color: var(--eshop-blue); }
 .checkout-cep-status.is-success { color: var(--eshop-blue); }
-.checkout-cep-status.is-error { color: #c04444; }
+.checkout-cep-status.is-error { color: var(--color-danger-text); }
 
 
 /* Consulta manual de CEP */
@@ -409,7 +409,7 @@
 
 /* Feedback da atualização de entrega sem recarregar a página. */
 .checkout-shipping-confirmed.is-error {
-    color: #c04444;
+    color: var(--color-danger-text);
 }
 .checkout-shipping-confirmed[hidden] {
     display: none;
@@ -531,7 +531,7 @@
 .checkout-coupon-feedback.is-warning {
     border-color: rgba(192, 68, 68, .25);
     background: rgba(192, 68, 68, .06);
-    color: #c04444;
+    color: var(--color-danger-text);
 }
 .checkout-coupon-applied {
     display: flex;
@@ -722,7 +722,7 @@
     font-size: .72rem;
     line-height: 1.5;
 }
-.checkout-payment-feedback.is-error { color: #c04444; }
+.checkout-payment-feedback.is-error { color: var(--color-danger-text); }
 .checkout-payment-feedback[hidden] { display: none; }
 
 @media (max-width: 560px) {
@@ -843,7 +843,7 @@
 .account-address-danger {
     border-color: rgba(192, 68, 68, .3);
     background: transparent;
-    color: #b43e3e;
+    color: var(--color-danger-text);
 }
 .account-address-danger:hover { background: rgba(192, 68, 68, .07); }
 .account-address-empty h2 {

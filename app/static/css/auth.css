@@ -168,7 +168,7 @@
 }
 .auth-input::placeholder { color: var(--eshop-muted); opacity: .8; }
 .auth-input:focus { border-color: var(--eshop-blue); box-shadow: 0 0 0 4px rgba(var(--color-primary-rgb), .10); }
-.auth-field-error { color: #dc2626; font-size: .73rem; line-height: 1.4; }
+.auth-field-error { color: var(--color-danger-text); font-size: .73rem; line-height: 1.4; }
 .auth-submit {
     min-height: 3.1rem;
     margin-top: .35rem;
@@ -191,7 +191,7 @@
 .auth-messages { display: grid; gap: .5rem; margin: 0 0 1rem; }
 .auth-message { margin: 0; padding: .75rem .85rem; border: 1px solid var(--eshop-line); border-radius: 8px; font-size: .78rem; line-height: 1.5; }
 .auth-message-success { border-color: rgba(var(--color-primary-rgb), .3); background: rgba(var(--color-primary-rgb), .06); color: var(--eshop-blue); }
-.auth-message-error { border-color: rgba(220, 38, 38, .20); background: rgba(220, 38, 38, .07); color: #dc2626; }
+.auth-message-error { border-color: rgba(220, 38, 38, .20); background: rgba(220, 38, 38, .07); color: var(--color-danger-text); }
 .auth-footer {
     width: min(92%, 1120px);
     display: flex;

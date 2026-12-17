@@ -10,6 +10,7 @@
     --color-accent: #10B981;
     --color-accent-text: #047857;
     --color-accent-ink: #111827;
+    --color-danger-text: #b91c1c;
     --color-offer: #F59E0B;
     --color-background: #F8F9FA;
     --color-surface: #FFFFFF;
@@ -44,6 +45,7 @@ html[data-theme="dark"] {
     --color-highlight-surface: #211C4F;
     --eshop-dark: #050b18;
     --color-accent-text: #10B981;
+    --color-danger-text: #fca5a5;
     --eshop-shadow: 0 22px 55px rgba(0, 0, 0, .26);
 }
 
@@ -291,8 +293,7 @@ html[data-theme="dark"] .theme-toggle .moon-icon { display: none; }
 .catalog-results { min-width: 0; }
 .catalog-filter-bar { display: flex; align-items: center; justify-content: space-between; gap: 1rem; margin: 0 0 .85rem; }
 .catalog-filter-bar p { margin: 0; color: var(--eshop-muted); font-size: .76rem; }
-.catalog-filter-bar p.is-error { color: #b91c1c; }
-html[data-theme="dark"] .catalog-filter-bar p.is-error { color: #fca5a5; }
+.catalog-filter-bar p.is-error { color: var(--color-danger-text); }
 .filter-clear { padding: .42rem .7rem; border: 1px solid var(--eshop-line); border-radius: 8px; background: transparent; color: var(--eshop-blue); font: inherit; font-size: .72rem; font-weight: 700; cursor: pointer; transition: border-color .2s ease, background-color .2s ease; }
 .filter-clear:hover { border-color: var(--eshop-blue); background: var(--color-highlight-surface); }
 .active-filter-chips { display: flex; flex-wrap: wrap; gap: .45rem; margin: 0 0 1rem; }
@@ -323,7 +324,7 @@ html[data-theme="dark"] .catalog-filter-bar p.is-error { color: #fca5a5; }
 .product-price-wrap { display: flex; flex-direction: column; gap: .12rem; }
 .financial-value { color: var(--color-accent-text); font-weight: 700; }
 .product-price-wrap small { color: var(--eshop-muted); font-size: .64rem; }
-.product-price-wrap strong { color: var(--color-accent-text); font-family: var(--eshop-heading); font-size: 1.28rem; font-weight: 800; letter-spacing: -.04em; }
+.product-price-wrap strong { color: var(--eshop-text); font-family: var(--eshop-heading); font-size: 1.28rem; font-weight: 800; letter-spacing: -.04em; }
 .product-add-button { width: 2.7rem; height: 2.7rem; flex: 0 0 auto; display: grid; place-items: center; border: 0; border-radius: 8px; background: var(--color-primary); color: #fff; cursor: pointer; box-shadow: 0 10px 20px rgba(49,46,129,.2); transition: transform .2s ease, background-color .2s ease, box-shadow .2s ease; }
 .product-add-button:hover { transform: translateY(-2px); background: var(--color-primary-hover); }
 .product-add-button svg { width: 1.25rem; height: 1.25rem; }

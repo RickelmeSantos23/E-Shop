@@ -158,7 +158,7 @@
 .stock-indicator.is-available { background: var(--color-primary); box-shadow: 0 0 0 4px rgba(var(--color-primary-rgb), .12); }
 .stock-indicator.is-unavailable { background: #dc2626; box-shadow: 0 0 0 4px rgba(220, 38, 38, .12); }
 .stock-status { color: var(--eshop-blue); font-weight: 750; }
-.stock-status-unavailable { color: #dc2626; }
+.stock-status-unavailable { color: var(--color-danger-text); }
 .stock-quantity { margin-left: .25rem; }
 .detail-actions { display: flex; flex-wrap: wrap; gap: .75rem; }
 .detail-back-link {
