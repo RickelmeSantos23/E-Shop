@@ -23,5 +23,16 @@ class User(UserMixin, db.Model):
         nullable=False
     )
 
+    role = db.Column(
+        db.String(16),
+        nullable=False,
+        default="customer",
+        server_default="customer",
+    )
+
+    @property
+    def is_admin(self):
+        return self.role == "admin"
+
     def __repr__(self):
         return f"<User {self.username}>"

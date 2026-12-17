@@ -124,8 +124,5 @@ def logout():
         session["cart"] = saved_cart
 
     flash("Você saiu da sua conta.", "success")
-    next_url = _safe_next_url(request.form.get("next"))
-    if next_url:
-        return redirect(next_url)
     # A loja é pública; após sair, o cliente volta para a página inicial.
     return redirect(url_for("home"))
