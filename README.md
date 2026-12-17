@@ -1,25 +1,21 @@
 # E-Shop
 
-Projeto de uma loja virtual de tecnologia desenvolvido com Flask, Python, SQLite, HTML, CSS e JavaScript. A interface tem foco em catálogo de produtos, experiência responsiva e um fluxo demonstrativo de carrinho e checkout.
+Plataforma de e-commerce **demonstrativa** desenvolvida com **Python, Flask, SQLite, HTML5, CSS3, JavaScript vanilla e Jinja2**. O projeto simula o fluxo de uma loja virtual — do catálogo e detalhes do produto até endereços salvos, checkout e histórico de pedidos — sem gateways de pagamento ou integrações logísticas reais.
 
-> **Status:** projeto em desenvolvimento, com recursos demonstrativos. Pedidos são registros locais no SQLite; não há cobrança, transporte ou envio real.
+> **Status:** aplicação de estudo e demonstração. Pedidos são registros locais no SQLite; não há cobrança, contratação de transporte, envio real ou baixa de estoque.
 
 ## Funcionalidades atuais
 
-- Vitrine pública com banners, categorias, busca e filtros de produtos.
-- Páginas individuais de produtos, com informações e disponibilidade.
-- Cadastro, login e logout, com senhas protegidas por hash.
-- Proteção CSRF nos formulários enviados por POST.
-- Carrinho de compras em sessão, com validação do estoque disponível e atualização automática de quantidades e totais.
-- Aplicação de cupons demonstrativos no carrinho e no checkout, com atualização do resumo sem recarregar a página.
-- Menu de conta com identificação do usuário, Compras recentes, Histórico e saída; Perguntas e Opiniões continuam sinalizadas como “Em breve”.
-- Checkout para usuários autenticados, com validação e salvamento do endereço utilizado na compra.
-- Consulta de CEP pelo ViaCEP, com possibilidade de preenchimento manual.
-- Opções de frete ilustrativas, sem consulta a transportadoras.
-- Seleção demonstrativa de PIX, cartão de crédito ou débito, ou boleto, sem coleta de dados financeiros ou cobrança.
-- Confirmação explícita do pedido demonstrativo, com snapshots de itens, valores e endereço no SQLite; o carrinho e o estado do checkout são limpos somente após o registro.
-- Compras mostra os cinco pedidos mais recentes; Histórico lista todos os pedidos da conta em ordem cronológica decrescente.
-- Tema claro/escuro e ajustes para telas menores.
+- **Catálogo e detalhes do produto:** vitrine com banners, categorias, busca e filtros, além de páginas individuais com disponibilidade, perguntas, respostas administrativas e opiniões.
+- **Opiniões:** ordenação por mais recentes, maior nota ou menor nota; média e quantidade calculadas no momento da exibição. O site informa que não são avaliações de compra verificada.
+- **Perguntas e respostas:** usuários autenticados podem publicar e gerenciar as próprias perguntas; administradores podem publicar ou editar respostas oficiais.
+- **Autenticação e segurança:** cadastro, login e logout com senhas protegidas por hash, proteção CSRF e isolamento de dados por usuário.
+- **Carrinho e cupons:** carrinho em sessão, validação do estoque disponível e cupons demonstrativos com datas comparadas em UTC. Os totais são atualizados sem recarregar a página.
+- **Endereços salvos:** gerenciamento de endereços restrito à conta autenticada e seleção no checkout. Editar ou remover um endereço não altera os snapshots dos pedidos já registrados.
+- **Checkout demonstrativo:** validação e salvamento assíncrono do endereço, seleção de DDI, consulta de CEP pelo ViaCEP com possibilidade de preenchimento manual, além de opções ilustrativas de frete e pagamento.
+- **Pedidos:** confirmação explícita cria registros locais com snapshots de itens, valores e endereço. O carrinho e o estado do checkout só são limpos após o registro.
+- **Conta:** Compras mostra os cinco pedidos mais recentes; Histórico lista todos os pedidos da conta em ordem cronológica decrescente, além das áreas de perguntas, opiniões e endereços.
+- **Interface:** temas claro/escuro (`data-theme`), layout responsivo e paleta baseada em roxo para marca/ações, azul na estrutura, tons neutros para leitura e branco ou verde para valores financeiros. Ícones de interface usam SVG.
 
 ## Tecnologias
 
@@ -27,8 +23,9 @@ Projeto de uma loja virtual de tecnologia desenvolvido com Flask, Python, SQLite
 - **Banco de dados:** SQLite com Flask-SQLAlchemy.
 - **Autenticação:** Flask-Login e Flask-Bcrypt.
 - **Formulários e segurança:** Flask-WTF e proteção CSRF.
-- **Frontend:** Jinja2, HTML, CSS e JavaScript.
-- **Consulta de CEP:** serviço externo ViaCEP.
+- **Frontend:** Jinja2, HTML5, CSS3 e JavaScript vanilla.
+- **Testes:** `unittest` (28 testes automatizados).
+- **Consulta de CEP:** ViaCEP; não há integração com transportadoras.
 
 ## Como executar localmente
 
@@ -94,7 +91,7 @@ Abra `http://127.0.0.1:5000` no navegador. Crie uma conta pela própria tela de 
 Com o ambiente virtual ativado, execute:
 
 ```powershell
-python -m unittest discover -s tests -v
+.\venv\Scripts\python.exe -m unittest discover -s tests -p "test_*.py"
 ```
 
 ### Validar o pedido demonstrativo no navegador
@@ -125,10 +122,10 @@ requirements.txt   # Dependências Python
 
 ## Limitações conhecidas
 
-- O frete e os cupons são simulados para demonstração; não existe integração com transportadoras.
-- Pagamento, frete e pedidos são demonstrativos. O checkout registra os dados localmente, mas não realiza cobranças, não contrata transportadoras, não envia produtos e não baixa o estoque. A integração com Mercado Pago não está ativa.
+- O frete, os cupons, os pagamentos e os pedidos são demonstrativos. Não há integração com transportadoras ou gateways como Mercado Pago, nem cobranças, envios ou baixa de estoque.
+- As opiniões e respectivas médias refletem os registros da aplicação; não há verificação de compra associada.
 - A newsletter ainda não envia nem armazena inscrições.
-- A área completa de Minha Conta e a interface para gerenciar vários endereços ainda não foram implementadas.
+- A conta oferece gerenciamento de endereços, perguntas, opiniões e pedidos, mas não inclui configurações de perfil além desses fluxos.
 - Alguns links de redes sociais e dados de contato do rodapé ainda são provisórios e precisam ser substituídos pelos destinos oficiais.
 
 ## Cuidados ao publicar
