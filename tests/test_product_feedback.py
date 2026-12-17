@@ -112,6 +112,13 @@ class ProductFeedbackTests(unittest.TestCase):
         self.assertIn("Opiniões".encode(), detail.data)
         self.assertIn("Ainda não há opiniões para resumir.".encode(), detail.data)
 
+        empty_questions = self.owner_client.get("/conta/perguntas")
+        self.assertIn("Você ainda não fez perguntas".encode(), empty_questions.data)
+        self.assertIn("As respostas da loja aparecerão aqui.".encode(), empty_questions.data)
+        empty_opinions = self.owner_client.get("/conta/opinioes")
+        self.assertIn("Você ainda não publicou opiniões".encode(), empty_opinions.data)
+        self.assertIn("Compartilhe sua experiência".encode(), empty_opinions.data)
+
         for path, data in (
             (f"/produto/{self.product_id}/perguntas", {"question": "Qual o prazo de garantia?"}),
             (
@@ -350,16 +357,28 @@ class ProductFeedbackTests(unittest.TestCase):
         self.assertEqual(denied.status_code, 403)
 
         answer_url = f"/admin/perguntas/{question_id}/responder"
+        new_answer_form = self.admin_client.get(answer_url)
+        self.assertIn("Publicar resposta oficial".encode(), new_answer_form.data)
+        self.assertIn(
+            "não representa atendimento em tempo real".encode(),
+            new_answer_form.data,
+        )
         saved = self.admin_client.post(
             answer_url,
             data={"answer": "Sim, o carregador está incluso."},
+            follow_redirects=True,
         )
-        self.assertEqual(saved.status_code, 302)
+        self.assertEqual(saved.status_code, 200)
+        self.assertIn("Resposta oficial publicada.".encode(), saved.data)
+        edit_answer_form = self.admin_client.get(answer_url)
+        self.assertIn("Atualizar resposta oficial".encode(), edit_answer_form.data)
         updated = self.admin_client.post(
             answer_url,
             data={"answer": "Sim, o carregador acompanha o produto."},
+            follow_redirects=True,
         )
-        self.assertEqual(updated.status_code, 302)
+        self.assertEqual(updated.status_code, 200)
+        self.assertIn("Resposta oficial atualizada.".encode(), updated.data)
 
         with self.app.app_context():
             self.assertEqual(self.ProductAnswer.query.count(), 1)

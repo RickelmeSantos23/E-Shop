@@ -371,7 +371,8 @@ def answer_question(question_id):
     answer_record = question.answer
     form = AnswerForm(obj=answer_record)
     if form.validate_on_submit():
-        if answer_record is None:
+        is_new_answer = answer_record is None
+        if is_new_answer:
             answer_record = ProductAnswer(
                 question_id=question.id,
                 admin_user_id=current_user.id,
@@ -384,7 +385,12 @@ def answer_question(question_id):
             answer_record.admin_username = current_user.username
             answer_record.answer = form.answer.data
         db.session.commit()
-        flash("Resposta oficial salva.", "success")
+        flash(
+            "Resposta oficial publicada."
+            if is_new_answer
+            else "Resposta oficial atualizada.",
+            "success",
+        )
         return redirect(
             url_for("products.detail", product_id=question.product_id) + "#perguntas"
         )

@@ -31,6 +31,10 @@
                 <span class="section-kicker">RESPOSTA OFICIAL · {{ question.product.name }}</span>
                 <h1>{% if question.answer %}Editar resposta{% else %}Responder pergunta{% endif %}</h1>
                 <p class="feedback-body">{{ question.question }}</p>
+                <p class="feedback-admin-note" role="note">
+                    A resposta será exibida na página do produto e na área Perguntas da conta do autor.
+                    Este fluxo é demonstrativo e não representa atendimento em tempo real.
+                </p>
             </div>
             <form class="feedback-form feedback-edit-form" method="post">
                 {{ form.hidden_tag() }}
@@ -38,8 +42,10 @@
                 {{ form.answer(rows="6", placeholder="Escreva uma resposta clara e objetiva") }}
                 {% for error in form.answer.errors %}<small class="feedback-error">{{ error }}</small>{% endfor %}
                 <div class="feedback-form-footer">
-                    <a class="feedback-secondary-link" href="{{ url_for('products.detail', product_id=question.product_id) }}#perguntas">Cancelar</a>
-                    <button class="feedback-submit" type="submit">Publicar resposta</button>
+                    <a class="feedback-secondary-link" href="{{ url_for('products.detail', product_id=question.product_id) }}#perguntas">Voltar à pergunta</a>
+                    <button class="feedback-submit" type="submit">
+                        {% if question.answer %}Atualizar resposta oficial{% else %}Publicar resposta oficial{% endif %}
+                    </button>
                 </div>
             </form>
         </div>

@@ -161,6 +161,11 @@
     background: rgba(var(--color-primary-rgb), .06);
     color: var(--eshop-blue);
 }
+.checkout-address-feedback.is-pending {
+    border-color: var(--eshop-line);
+    background: var(--eshop-surface-soft);
+    color: var(--eshop-blue);
+}
 .checkout-address-feedback.is-error {
     border-color: rgba(192, 68, 68, .3);
     background: rgba(192, 68, 68, .06);
@@ -410,6 +415,9 @@
 /* Feedback da atualização de entrega sem recarregar a página. */
 .checkout-shipping-confirmed.is-error {
     color: var(--color-danger-text);
+}
+.checkout-shipping-confirmed.is-pending {
+    color: var(--eshop-muted);
 }
 .checkout-shipping-confirmed[hidden] {
     display: none;

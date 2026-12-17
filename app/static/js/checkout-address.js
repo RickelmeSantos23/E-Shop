@@ -131,6 +131,18 @@
         feedback.className = "checkout-address-feedback is-" + type;
     }
 
+    function clearStaleFeedback() {
+        if (addressForm.dataset.submitting === "true" || feedback.hidden) {
+            return;
+        }
+        feedback.hidden = true;
+        feedback.textContent = "";
+        feedback.className = "checkout-address-feedback";
+    }
+
+    addressForm.addEventListener("input", clearStaleFeedback);
+    addressForm.addEventListener("change", clearStaleFeedback);
+
     function updateShippingSelection(selectedId) {
         var shippingForm = document.querySelector(".checkout-shipping-form");
         if (!shippingForm) {
@@ -191,6 +203,8 @@
             ? (isInputButton ? submitButton.value : submitButton.textContent.trim())
             : "";
         addressForm.dataset.submitting = "true";
+        addressForm.setAttribute("aria-busy", "true");
+        showFeedback("Salvando endereço...", "pending");
         if (submitButton) {
             submitButton.disabled = true;
             if (isInputButton) {
@@ -287,6 +301,7 @@
                     }
                 }
                 delete addressForm.dataset.submitting;
+                addressForm.removeAttribute("aria-busy");
             });
     });
 })();

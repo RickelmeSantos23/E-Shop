@@ -22,8 +22,18 @@
 
     function showFeedback(message, type) {
         feedback.hidden = false;
-        feedback.className = "checkout-shipping-confirmed" + (type === "error" ? " is-error" : "");
+        var feedbackClass = "checkout-shipping-confirmed";
+        if (type === "error" || type === "pending") {
+            feedbackClass += " is-" + type;
+        }
+        feedback.className = feedbackClass;
         feedback.textContent = message;
+    }
+
+    function clearStaleFeedback() {
+        feedback.hidden = true;
+        feedback.replaceChildren();
+        feedback.className = "checkout-shipping-confirmed";
     }
 
     function renderFieldErrors(errors) {
@@ -81,6 +91,8 @@
             button.disabled = true;
             button.textContent = "Atualizando...";
         }
+        shippingForm.setAttribute("aria-busy", "true");
+        showFeedback("Atualizando a opção de entrega...", "pending");
 
         fetch(shippingForm.action, {
             method: "POST",
@@ -162,6 +174,7 @@
                     button.textContent = originalText || "Atualizar entrega";
                 }
                 delete shippingForm.dataset.submitting;
+                shippingForm.removeAttribute("aria-busy");
             });
     });
 
@@ -170,6 +183,9 @@
         addressForm.dataset.addressDirty = "true";
         if (completeOrderButton) {
             completeOrderButton.disabled = true;
+        }
+        if (shippingForm.dataset.submitting !== "true") {
+            clearStaleFeedback();
         }
         if (field && field.hasAttribute("aria-invalid")) {
             field.removeAttribute("aria-invalid");
@@ -184,4 +200,13 @@
 
     addressForm.addEventListener("input", markAddressDirty);
     addressForm.addEventListener("change", markAddressDirty);
+    shippingForm.addEventListener("change", function (event) {
+        if (
+            event.target &&
+            event.target.name === "shipping_method" &&
+            shippingForm.dataset.submitting !== "true"
+        ) {
+            clearStaleFeedback();
+        }
+    });
 })();

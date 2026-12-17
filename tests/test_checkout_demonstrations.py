@@ -252,6 +252,9 @@ class CheckoutDemonstrationTests(unittest.TestCase):
 
         checkout_page = self.client.get("/finalizar-compra")
         self.assertEqual(checkout_page.status_code, 200)
+        self.assertIn(b'id="checkoutAddressFeedback" role="status" aria-live="polite" hidden', checkout_page.data)
+        self.assertIn(b'id="checkoutShippingFeedback"', checkout_page.data)
+        self.assertIn(b'aria-live="polite"', checkout_page.data)
         self.assertIn(
             b'<option selected value="+351">Portugal (+351)</option>',
             checkout_page.data,

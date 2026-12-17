@@ -383,6 +383,17 @@
     font-size: .78rem;
 }
 
+.feedback-admin-note {
+    margin: .8rem 0 0;
+    padding: .75rem .85rem;
+    border-left: 3px solid var(--eshop-blue);
+    border-radius: 0 7px 7px 0;
+    background: var(--eshop-surface-soft);
+    color: var(--eshop-muted);
+    font-size: .77rem;
+    line-height: 1.55;
+}
+
 .feedback-edit-form {
     max-width: 48rem;
     margin-inline: auto;

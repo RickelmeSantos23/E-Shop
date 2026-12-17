@@ -128,9 +128,13 @@
                 <h2>Nenhuma pergunta neste filtro</h2>
                 <p>Altere o filtro para ver as perguntas restantes da sua conta.</p>
                 <a class="feedback-secondary-link" href="{{ url_for('products.account_questions') }}">Ver todas as perguntas</a>
+                {% elif section == "questions" %}
+                <h2>Você ainda não fez perguntas</h2>
+                <p>Envie uma pergunta na página de um produto. As respostas da loja aparecerão aqui.</p>
+                <a class="feedback-submit" href="{{ url_for('home') }}#produtos">Ver produtos</a>
                 {% else %}
-                <h2>Nenhuma contribuição por enquanto</h2>
-                <p>Quando você enviar uma pergunta ou opinião em um produto, ela aparecerá aqui.</p>
+                <h2>Você ainda não publicou opiniões</h2>
+                <p>Compartilhe sua experiência na página de um produto para vê-la listada aqui.</p>
                 <a class="feedback-submit" href="{{ url_for('home') }}#produtos">Explorar produtos</a>
                 {% endif %}
             </section>
