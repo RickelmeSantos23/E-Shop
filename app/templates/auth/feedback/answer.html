@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="pt-BR" data-theme="light">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#312E81">
+    <title>Resposta administrativa | E-Shop</title>
+    <script>
+        try {
+            var theme = localStorage.getItem("eshop-theme");
+            if (theme === "dark" || theme === "light") document.documentElement.setAttribute("data-theme", theme);
+        } catch (error) {}
+    </script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Sora:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/home.css') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/checkout.css') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/feedback.css') }}">
+</head>
+<body>
+    <header class="checkout-topbar">
+        <div class="site-container checkout-topbar-inner">
+            <a class="brand" href="{{ url_for('home') }}"><span class="brand-symbol" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M13.2 2.8 5.5 13h5.4l-.2 8.2L18.5 11h-5.4l.1-8.2Z" /></svg></span><span class="brand-copy"><strong>E-Shop<span>.</span></strong><small>TECNOLOGIA</small></span></a>
+            <div class="checkout-topbar-actions">{% include "auth/partials/account_menu.html" %}<a class="checkout-back-link" href="{{ url_for('home') }}">Voltar à loja</a></div>
+        </div>
+    </header>
+    <main class="checkout-page feedback-account-page">
+        <div class="site-container">
+            <div class="checkout-heading">
+                <span class="section-kicker">RESPOSTA OFICIAL · {{ question.product.name }}</span>
+                <h1>{% if question.answer %}Editar resposta{% else %}Responder pergunta{% endif %}</h1>
+                <p class="feedback-body">{{ question.question }}</p>
+            </div>
+            <form class="feedback-form feedback-edit-form" method="post">
+                {{ form.hidden_tag() }}
+                {{ form.answer.label }}
+                {{ form.answer(rows="6", placeholder="Escreva uma resposta clara e objetiva") }}
+                {% for error in form.answer.errors %}<small class="feedback-error">{{ error }}</small>{% endfor %}
+                <div class="feedback-form-footer">
+                    <a class="feedback-secondary-link" href="{{ url_for('products.detail', product_id=question.product_id) }}#perguntas">Cancelar</a>
+                    <button class="feedback-submit" type="submit">Publicar resposta</button>
+                </div>
+            </form>
+        </div>
+    </main>
+    <footer class="checkout-footer"><div class="site-container"><span>© 2026 E-Shop. Todos os direitos reservados.</span></div></footer>
+</body>
+</html>

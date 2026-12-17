@@ -28,6 +28,7 @@
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Sora:wght@400;500;600;700;800&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="{{ url_for('static', filename='css/home.css') }}">
     <link rel="stylesheet" href="{{ url_for('static', filename='css/product.css') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/feedback.css') }}">
 </head>
 
 <body>
@@ -217,6 +218,110 @@
                             Voltar aos produtos
                         </a>
                     </div>
+                </div>
+            </section>
+
+            <section class="product-feedback" id="perguntas" aria-labelledby="questionsTitle">
+                <header class="feedback-heading">
+                    <div>
+                        <span class="section-kicker">DÚVIDAS SOBRE O PRODUTO</span>
+                        <h2 id="questionsTitle">Perguntas</h2>
+                    </div>
+                    <span class="feedback-count">{{ questions|length }} perguntas</span>
+                </header>
+
+                {% if current_user.is_authenticated %}
+                <form class="feedback-form" method="post" action="{{ url_for('products.ask_question', product_id=product.id) }}">
+                    {{ question_form.hidden_tag() }}
+                    <label for="questionText">{{ question_form.question.label.text }}</label>
+                    {{ question_form.question(id="questionText", rows="3", placeholder="Escreva sua dúvida sobre este produto") }}
+                    <div class="feedback-form-footer">
+                        <small>De 8 a 2.000 caracteres.</small>
+                        <button class="feedback-submit" type="submit">Enviar pergunta</button>
+                    </div>
+                </form>
+                {% else %}
+                <p class="feedback-login-note">
+                    <a href="{{ url_for('auth.login', next=request.full_path) }}">Entre na sua conta</a>
+                    para enviar uma pergunta.
+                </p>
+                {% endif %}
+
+                <div class="feedback-list">
+                    {% for question in questions %}
+                    <article class="feedback-card">
+                        <div class="feedback-card-meta">
+                            <strong>{{ question.user.username }}</strong>
+                            <time datetime="{{ question.created_at.isoformat() }}">{{ question.created_at.strftime("%d/%m/%Y") }}</time>
+                        </div>
+                        <p class="feedback-body">{{ question.question }}</p>
+                        {% if question.answer %}
+                        <div class="official-answer">
+                            <div class="feedback-card-meta">
+                                <strong>Resposta da E-Shop · {{ question.answer.admin_username }}</strong>
+                                <time datetime="{{ question.answer.updated_at.isoformat() }}">{{ question.answer.updated_at.strftime("%d/%m/%Y") }}</time>
+                            </div>
+                            <p class="feedback-body">{{ question.answer.answer }}</p>
+                        </div>
+                        {% endif %}
+                        {% if current_user.is_authenticated and current_user.is_admin %}
+                        <a class="feedback-text-link" href="{{ url_for('products.answer_question', question_id=question.id) }}">
+                            {{ "Editar resposta oficial" if question.answer else "Responder como administrador" }}
+                        </a>
+                        {% endif %}
+                    </article>
+                    {% else %}
+                    <p class="feedback-empty">Ainda não há perguntas sobre este produto.</p>
+                    {% endfor %}
+                </div>
+            </section>
+
+            <section class="product-feedback" id="opinioes" aria-labelledby="opinionsTitle">
+                <header class="feedback-heading">
+                    <div>
+                        <span class="section-kicker">EXPERIÊNCIAS DA COMUNIDADE</span>
+                        <h2 id="opinionsTitle">Opiniões</h2>
+                    </div>
+                    <span class="feedback-count">{{ opinions|length }} opiniões</span>
+                </header>
+
+                {% if current_user.is_authenticated and not user_opinion %}
+                <form class="feedback-form" method="post" action="{{ url_for('products.submit_opinion', product_id=product.id) }}">
+                    {{ opinion_form.hidden_tag() }}
+                    <label for="opinionRating">{{ opinion_form.rating.label.text }}</label>
+                    {{ opinion_form.rating(id="opinionRating", min="1", max="5", step="1", value="5") }}
+                    <label for="opinionText">{{ opinion_form.opinion.label.text }}</label>
+                    {{ opinion_form.opinion(id="opinionText", rows="4", placeholder="Conte o que achou do produto") }}
+                    <div class="feedback-form-footer">
+                        <small>Uma opinião por conta e produto. Você pode editá-la depois.</small>
+                        <button class="feedback-submit" type="submit">Publicar opinião</button>
+                    </div>
+                </form>
+                {% elif user_opinion %}
+                <p class="feedback-login-note">
+                    Você já avaliou este produto.
+                    <a href="{{ url_for('products.account_opinions') }}">Gerencie sua opinião na sua conta</a>.
+                </p>
+                {% else %}
+                <p class="feedback-login-note">
+                    <a href="{{ url_for('auth.login', next=request.full_path) }}">Entre na sua conta</a>
+                    para publicar uma opinião.
+                </p>
+                {% endif %}
+
+                <div class="feedback-list">
+                    {% for opinion in opinions %}
+                    <article class="feedback-card">
+                        <div class="feedback-card-meta">
+                            <strong>{{ opinion.user.username }}</strong>
+                            <span class="feedback-rating">Nota {{ opinion.rating }}/5</span>
+                            <time datetime="{{ opinion.created_at.isoformat() }}">{{ opinion.created_at.strftime("%d/%m/%Y") }}</time>
+                        </div>
+                        <p class="feedback-body">{{ opinion.opinion }}</p>
+                    </article>
+                    {% else %}
+                    <p class="feedback-empty">Ainda não há opiniões sobre este produto.</p>
+                    {% endfor %}
                 </div>
             </section>
         </div>

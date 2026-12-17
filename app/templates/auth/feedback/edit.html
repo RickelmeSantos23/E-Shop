@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="pt-BR" data-theme="light">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#312E81">
+    <title>{% if section == "questions" %}Editar pergunta{% else %}Editar opinião{% endif %} | E-Shop</title>
+    <script>
+        try {
+            var theme = localStorage.getItem("eshop-theme");
+            if (theme === "dark" || theme === "light") document.documentElement.setAttribute("data-theme", theme);
+        } catch (error) {}
+    </script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Sora:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/home.css') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/checkout.css') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/feedback.css') }}">
+</head>
+<body>
+    <header class="checkout-topbar">
+        <div class="site-container checkout-topbar-inner">
+            <a class="brand" href="{{ url_for('home') }}"><span class="brand-symbol" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M13.2 2.8 5.5 13h5.4l-.2 8.2L18.5 11h-5.4l.1-8.2Z" /></svg></span><span class="brand-copy"><strong>E-Shop<span>.</span></strong><small>TECNOLOGIA</small></span></a>
+            <div class="checkout-topbar-actions">{% include "auth/partials/account_menu.html" %}<a class="checkout-back-link" href="{{ url_for('home') }}">Voltar à loja</a></div>
+        </div>
+    </header>
+    <main class="checkout-page feedback-account-page">
+        <div class="site-container">
+            <div class="checkout-heading">
+                <span class="section-kicker">{{ record.product.name }}</span>
+                <h1>{% if section == "questions" %}Editar pergunta{% else %}Editar opinião{% endif %}</h1>
+                <p>Atualize sua contribuição; ela continuará associada a este produto.</p>
+            </div>
+            <form class="feedback-form feedback-edit-form" method="post">
+                {{ form.hidden_tag() }}
+                {% if section == "questions" %}
+                {{ form.question.label }}
+                {{ form.question(rows="5") }}
+                {% for error in form.question.errors %}<small class="feedback-error">{{ error }}</small>{% endfor %}
+                {% else %}
+                {{ form.rating.label }}
+                {{ form.rating(min="1", max="5", step="1") }}
+                {% for error in form.rating.errors %}<small class="feedback-error">{{ error }}</small>{% endfor %}
+                {{ form.opinion.label }}
+                {{ form.opinion(rows="6") }}
+                {% for error in form.opinion.errors %}<small class="feedback-error">{{ error }}</small>{% endfor %}
+                {% endif %}
+                <div class="feedback-form-footer">
+                    <a class="feedback-secondary-link" href="{{ url_for('products.account_questions' if section == 'questions' else 'products.account_opinions') }}">Cancelar</a>
+                    <button class="feedback-submit" type="submit">Salvar alterações</button>
+                </div>
+            </form>
+        </div>
+    </main>
+    <footer class="checkout-footer"><div class="site-container"><span>© 2026 E-Shop. Todos os direitos reservados.</span></div></footer>
+</body>
+</html>

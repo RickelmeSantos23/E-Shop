@@ -1,0 +1,254 @@
+.product-feedback {
+    margin-top: 2rem;
+    padding: clamp(1.1rem, 3vw, 2rem);
+    border: 1px solid var(--eshop-line);
+    border-radius: 14px;
+    background: var(--eshop-surface);
+    box-shadow: var(--eshop-shadow);
+}
+
+.feedback-heading {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    margin-bottom: 1.2rem;
+}
+
+.feedback-heading h2 {
+    margin: .25rem 0 0;
+    color: var(--eshop-text);
+    font-family: var(--eshop-heading);
+    font-size: clamp(1.4rem, 3vw, 1.8rem);
+}
+
+.feedback-count,
+.feedback-rating {
+    color: var(--color-secondary);
+    font-size: .78rem;
+    font-weight: 750;
+}
+
+.feedback-form {
+    display: grid;
+    gap: .6rem;
+    margin: 0 0 1.25rem;
+    padding: 1rem;
+    border: 1px solid var(--eshop-line);
+    border-radius: 10px;
+    background: var(--eshop-surface-soft);
+}
+
+.feedback-form label {
+    color: var(--eshop-text);
+    font-size: .82rem;
+    font-weight: 700;
+}
+
+.feedback-form textarea,
+.feedback-form input[type="number"] {
+    width: 100%;
+    min-height: 2.8rem;
+    padding: .7rem .8rem;
+    border: 1px solid var(--eshop-line);
+    border-radius: 8px;
+    background: var(--eshop-surface);
+    color: var(--eshop-text);
+    font: inherit;
+    font-size: .88rem;
+}
+
+.feedback-form textarea {
+    resize: vertical;
+    line-height: 1.55;
+}
+
+.feedback-form textarea:focus,
+.feedback-form input:focus {
+    border-color: var(--color-primary);
+    outline: 3px solid rgba(var(--color-primary-rgb), .16);
+}
+
+.feedback-form-footer,
+.feedback-card-meta,
+.feedback-account-actions {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: .7rem;
+}
+
+.feedback-form-footer small,
+.feedback-card-meta time {
+    color: var(--eshop-muted);
+    font-size: .75rem;
+}
+
+.feedback-submit,
+.feedback-secondary-link,
+.feedback-danger-button {
+    min-height: 2.65rem;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: .55rem 1rem;
+    border: 1px solid transparent;
+    border-radius: 8px;
+    font: inherit;
+    font-size: .8rem;
+    font-weight: 750;
+    text-decoration: none;
+    cursor: pointer;
+    transition: color .18s ease, background-color .18s ease, border-color .18s ease;
+}
+
+.feedback-submit {
+    background: var(--color-primary);
+    color: #fff;
+}
+
+.feedback-submit:hover {
+    background: var(--color-primary-hover);
+}
+
+.feedback-secondary-link {
+    border-color: var(--eshop-line);
+    background: var(--eshop-surface);
+    color: var(--color-secondary);
+}
+
+.feedback-secondary-link:hover {
+    border-color: var(--color-primary);
+    color: var(--color-primary);
+}
+
+.feedback-danger-button {
+    background: transparent;
+    color: #b91c1c;
+}
+
+.feedback-danger-button:hover {
+    background: rgba(185, 28, 28, .08);
+}
+
+.feedback-list,
+.feedback-account-list {
+    display: grid;
+    gap: .8rem;
+}
+
+.feedback-card,
+.feedback-account-card,
+.feedback-empty-state {
+    padding: 1rem;
+    border: 1px solid var(--eshop-line);
+    border-radius: 10px;
+    background: var(--eshop-surface);
+}
+
+.feedback-card-meta {
+    justify-content: flex-start;
+}
+
+.feedback-card-meta strong {
+    color: var(--eshop-text);
+    font-size: .83rem;
+}
+
+.feedback-body {
+    margin: .65rem 0 0;
+    color: var(--eshop-text);
+    font-size: .9rem;
+    line-height: 1.65;
+    overflow-wrap: anywhere;
+}
+
+.official-answer {
+    margin: .9rem 0 0;
+    padding: .85rem;
+    border-left: 3px solid var(--color-primary);
+    border-radius: 0 8px 8px 0;
+    background: var(--eshop-surface-soft);
+}
+
+.official-answer .feedback-card-meta {
+    justify-content: space-between;
+}
+
+.feedback-text-link {
+    color: var(--color-primary);
+    font-size: .78rem;
+    font-weight: 700;
+    text-decoration: none;
+}
+
+.feedback-text-link:hover {
+    color: var(--color-primary-hover);
+    text-decoration: underline;
+}
+
+.feedback-login-note,
+.feedback-empty {
+    margin: .85rem 0;
+    color: var(--eshop-muted);
+    font-size: .86rem;
+    line-height: 1.6;
+}
+
+.feedback-login-note a {
+    color: var(--color-primary);
+    font-weight: 700;
+}
+
+.feedback-account-page {
+    min-height: 62vh;
+}
+
+.feedback-account-card > .feedback-body {
+    margin-bottom: .85rem;
+}
+
+.feedback-account-actions {
+    justify-content: flex-start;
+    margin-top: .9rem;
+}
+
+.feedback-account-actions form {
+    margin: 0;
+}
+
+.feedback-empty-state {
+    text-align: center;
+}
+
+.feedback-empty-state h2 {
+    margin: 0;
+    color: var(--eshop-text);
+    font-family: var(--eshop-heading);
+    font-size: 1.2rem;
+}
+
+.feedback-empty-state p {
+    margin: .5rem 0 1rem;
+    color: var(--eshop-muted);
+    font-size: .88rem;
+}
+
+.feedback-error {
+    color: #b91c1c;
+    font-size: .78rem;
+}
+
+.feedback-edit-form {
+    max-width: 48rem;
+    margin-inline: auto;
+}
+
+@media (max-width: 600px) {
+    .product-feedback { padding: .9rem; }
+    .feedback-heading { align-items: flex-start; }
+    .feedback-form { padding: .8rem; }
+    .feedback-form-footer { align-items: stretch; }
+    .feedback-form-footer .feedback-submit { width: 100%; }
+}

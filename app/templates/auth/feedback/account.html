@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html lang="pt-BR" data-theme="light">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#312E81">
+    <title>{% if section == "questions" %}Perguntas{% else %}Opiniões{% endif %} | E-Shop</title>
+    <script>
+        (function () {
+            try {
+                var theme = localStorage.getItem("eshop-theme");
+                if (theme === "dark" || theme === "light") {
+                    document.documentElement.setAttribute("data-theme", theme);
+                }
+            } catch (error) {
+                document.documentElement.setAttribute("data-theme", "light");
+            }
+        })();
+    </script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Sora:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/home.css') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/checkout.css') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/orders.css') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/feedback.css') }}">
+</head>
+<body>
+    <header class="checkout-topbar">
+        <div class="site-container checkout-topbar-inner">
+            <a class="brand" href="{{ url_for('home') }}" aria-label="E-Shop, voltar à loja">
+                <span class="brand-symbol" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M13.2 2.8 5.5 13h5.4l-.2 8.2L18.5 11h-5.4l.1-8.2Z" /></svg></span>
+                <span class="brand-copy"><strong>E-Shop<span>.</span></strong><small>TECNOLOGIA</small></span>
+            </a>
+            <div class="checkout-topbar-actions">
+                {% include "auth/partials/account_menu.html" %}
+                <button class="theme-toggle" id="themeToggle" type="button" aria-label="Alternar tema claro e escuro">
+                    <svg class="sun-icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4" /><path d="M12 2v2m0 16v2M4.93 4.93l1.42 1.42m11.3 11.3 1.42 1.42M2 12h2m16 0h2M4.93 19.07l1.42-1.42m11.3-11.3 1.42-1.42" /></svg>
+                    <svg class="moon-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20.5 15.5A8.5 8.5 0 0 1 8.5 3.5 8.5 8.5 0 1 0 20.5 15.5Z" /></svg>
+                </button>
+                <a class="checkout-back-link" href="{{ url_for('home') }}">Voltar à loja</a>
+            </div>
+        </div>
+    </header>
+
+    <main class="checkout-page feedback-account-page">
+        <div class="site-container">
+            <div class="checkout-heading">
+                <span class="section-kicker">MINHA CONTA</span>
+                <h1>{% if section == "questions" %}Minhas perguntas{% else %}Minhas opiniões{% endif %}</h1>
+                <p>Consulte e gerencie apenas as contribuições publicadas por você.</p>
+            </div>
+
+            <nav class="orders-tabs" aria-label="Contribuições da conta">
+                <a href="{{ url_for('products.account_questions') }}"{% if section == "questions" %} aria-current="page" class="is-active"{% endif %}>Perguntas</a>
+                <a href="{{ url_for('products.account_opinions') }}"{% if section == "opinions" %} aria-current="page" class="is-active"{% endif %}>Opiniões</a>
+            </nav>
+
+            {% with messages = get_flashed_messages(with_categories=true) %}
+            {% if messages %}
+            <div class="checkout-flashes" role="status" aria-live="polite">
+                {% for category, message in messages %}
+                <p class="checkout-flash checkout-flash-{{ category }}">{{ message }}</p>
+                {% endfor %}
+            </div>
+            {% endif %}
+            {% endwith %}
+
+            {% if records %}
+            <div class="feedback-account-list">
+                {% for record in records %}
+                <article class="feedback-account-card">
+                    <div class="feedback-card-meta">
+                        <a class="feedback-text-link" href="{{ url_for('products.detail', product_id=record.product_id) }}">{{ record.product.name }}</a>
+                        <time datetime="{{ record.created_at.isoformat() }}">{{ record.created_at.strftime("%d/%m/%Y") }}</time>
+                    </div>
+                    {% if section == "questions" %}
+                    <p class="feedback-body">{{ record.question }}</p>
+                    {% if record.answer %}
+                    <div class="official-answer">
+                        <strong>Resposta da E-Shop · {{ record.answer.admin_username }}</strong>
+                        <p class="feedback-body">{{ record.answer.answer }}</p>
+                    </div>
+                    {% endif %}
+                    <div class="feedback-account-actions">
+                        <a class="feedback-secondary-link" href="{{ url_for('products.edit_question', question_id=record.id) }}">Editar pergunta</a>
+                        <form method="post" action="{{ url_for('products.delete_question', question_id=record.id) }}" onsubmit="return confirm('Remover esta pergunta?');">
+                            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                            <button class="feedback-danger-button" type="submit">Remover</button>
+                        </form>
+                    </div>
+                    {% else %}
+                    <span class="feedback-rating">Nota {{ record.rating }}/5</span>
+                    <p class="feedback-body">{{ record.opinion }}</p>
+                    <div class="feedback-account-actions">
+                        <a class="feedback-secondary-link" href="{{ url_for('products.edit_opinion', opinion_id=record.id) }}">Editar opinião</a>
+                        <form method="post" action="{{ url_for('products.delete_opinion', opinion_id=record.id) }}" onsubmit="return confirm('Remover esta opinião?');">
+                            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                            <button class="feedback-danger-button" type="submit">Remover</button>
+                        </form>
+                    </div>
+                    {% endif %}
+                </article>
+                {% endfor %}
+            </div>
+            {% else %}
+            <section class="feedback-empty-state">
+                <h2>Nenhuma contribuição por enquanto</h2>
+                <p>Quando você enviar uma pergunta ou opinião em um produto, ela aparecerá aqui.</p>
+                <a class="feedback-submit" href="{{ url_for('home') }}#produtos">Explorar produtos</a>
+            </section>
+            {% endif %}
+        </div>
+    </main>
+    <footer class="checkout-footer">
+        <div class="site-container"><span>© 2026 E-Shop. Todos os direitos reservados.</span><span>Comunidade demonstrativa.</span></div>
+    </footer>
+    <script>
+        (function () {
+            var toggle = document.getElementById("themeToggle");
+            if (!toggle) return;
+            toggle.addEventListener("click", function () {
+                var next = document.documentElement.getAttribute("data-theme") === "dark" ? "light" : "dark";
+                document.documentElement.setAttribute("data-theme", next);
+                try { localStorage.setItem("eshop-theme", next); } catch (error) {}
+            });
+        })();
+    </script>
+</body>
+</html>
