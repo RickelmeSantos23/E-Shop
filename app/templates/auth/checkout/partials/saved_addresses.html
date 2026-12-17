@@ -1,0 +1,28 @@
+{% if addresses %}
+<section class="checkout-address-choices" aria-label="Selecionar endereço salvo">
+    <div class="checkout-address-choices-heading">
+        <h3>Usar um endereço salvo</h3>
+        <a href="{{ url_for('checkout.address_book') }}">Gerenciar endereços</a>
+    </div>
+    <div class="account-address-list">
+        {% for address in addresses %}
+        <article class="account-address-card{% if saved_address and address.id == saved_address.id %} is-selected{% endif %}">
+            <div class="account-address-card-heading">
+                <h4>{{ address.recipient }}</h4>
+                {% if saved_address and address.id == saved_address.id %}
+                <span class="account-address-current">Selecionado</span>
+                {% endif %}
+            </div>
+            <p>{{ address.street }}, {{ address.number }}{% if address.complement %}, {{ address.complement }}{% endif %}</p>
+            <p>{{ address.neighborhood }}, {{ address.city }} - {{ address.state }}, CEP {{ address.postal_code }}</p>
+            {% if not saved_address or address.id != saved_address.id %}
+            <form method="post" action="{{ url_for('checkout.select_saved_address', address_id=address.id) }}">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                <button class="account-address-button account-address-secondary" type="submit">Usar este endereço</button>
+            </form>
+            {% endif %}
+        </article>
+        {% endfor %}
+    </div>
+</section>
+{% endif %}

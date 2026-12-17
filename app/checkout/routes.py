@@ -1,4 +1,4 @@
-from flask import Blueprint, current_app, flash, jsonify, redirect, render_template, request, session, url_for
+from flask import Blueprint, abort, current_app, flash, jsonify, redirect, render_template, request, session, url_for
 from flask_login import current_user, login_required
 from sqlalchemy.exc import SQLAlchemyError
 
@@ -100,6 +100,40 @@ def _address_form_values(form):
     }
 
 
+def _address_form_for(address=None):
+    if address is None:
+        return DeliveryAddressForm(
+            data={
+                "email": current_user.email,
+                "phone_country_code": "+55",
+            }
+        )
+
+    form = DeliveryAddressForm(obj=address)
+    country_code, national_number = split_phone(address.phone)
+    form.phone_country_code.data = country_code or "+55"
+    form.phone.data = national_number
+    return form
+
+
+def _user_address_or_404(address_id):
+    address = UserAddress.query.filter_by(
+        id=address_id,
+        user_id=current_user.id,
+    ).first()
+    if address is None:
+        abort(404)
+    return address
+
+
+def _saved_addresses():
+    return (
+        UserAddress.query.filter_by(user_id=current_user.id)
+        .order_by(UserAddress.created_at.desc(), UserAddress.id.desc())
+        .all()
+    )
+
+
 def _save_address_form(form):
     saved_address_id = session.get("checkout_address_id")
     saved_address = UserAddress.query.filter_by(
@@ -164,6 +198,11 @@ def _address_saved_response(saved_address, address_changed, subtotal):
             "auth/checkout/partials/saved_address.html",
             address=saved_address,
         ),
+        address_choices_html=render_template(
+            "auth/checkout/partials/saved_addresses.html",
+            addresses=_saved_addresses(),
+            saved_address=saved_address,
+        ),
         coupon_summary_html=coupon_summary_html,
         address_changed=address_changed,
         selected_shipping_id=selected_shipping["id"] if selected_shipping else "",
@@ -172,6 +211,116 @@ def _address_saved_response(saved_address, address_changed, subtotal):
         selected_payment_id=selected_payment["id"] if selected_payment else "",
         payment_enabled=bool(selected_shipping),
     )
+
+
+@checkout_bp.route("/conta/enderecos")
+@login_required
+def address_book():
+    addresses = _saved_addresses()
+    selected_address_id = session.get("checkout_address_id")
+    if not any(address.id == selected_address_id for address in addresses):
+        selected_address_id = None
+
+    return render_template(
+        "auth/addresses/list.html",
+        addresses=addresses,
+        selected_address_id=selected_address_id,
+    )
+
+
+@checkout_bp.route("/conta/enderecos/novo", methods=["GET", "POST"])
+@login_required
+def create_saved_address():
+    form = DeliveryAddressForm()
+    if request.method == "GET":
+        form.email.data = current_user.email
+        form.phone_country_code.data = "+55"
+
+    if form.validate_on_submit():
+        address = UserAddress(
+            user_id=current_user.id,
+            **_address_form_values(form),
+        )
+        db.session.add(address)
+        db.session.commit()
+        flash("Endereço adicionado à sua conta.", "success")
+        return redirect(url_for("checkout.address_book"))
+
+    return render_template(
+        "auth/addresses/form.html",
+        form=form,
+        address=None,
+    )
+
+
+@checkout_bp.route(
+    "/conta/enderecos/<int:address_id>/editar",
+    methods=["GET", "POST"],
+)
+@login_required
+def edit_saved_address(address_id):
+    address = _user_address_or_404(address_id)
+    form = DeliveryAddressForm() if request.method == "POST" else _address_form_for(address)
+
+    if form.validate_on_submit():
+        address_values = _address_form_values(form)
+        address_changed = any(
+            getattr(address, field_name) != value
+            for field_name, value in address_values.items()
+        )
+        for field_name, value in address_values.items():
+            setattr(address, field_name, value)
+        db.session.commit()
+
+        if address_changed and session.get("checkout_address_id") == address.id:
+            session.pop("checkout_shipping_method", None)
+        flash("Endereço atualizado.", "success")
+        return redirect(url_for("checkout.address_book"))
+
+    return render_template(
+        "auth/addresses/form.html",
+        form=form,
+        address=address,
+    )
+
+
+@checkout_bp.route(
+    "/conta/enderecos/<int:address_id>/excluir",
+    methods=["POST"],
+)
+@login_required
+def delete_saved_address(address_id):
+    address = _user_address_or_404(address_id)
+    was_selected = session.get("checkout_address_id") == address.id
+    db.session.delete(address)
+    db.session.commit()
+
+    if was_selected:
+        session.pop("checkout_address_id", None)
+        session.pop("checkout_shipping_method", None)
+        session.pop("checkout_payment_method", None)
+
+    flash("Endereço removido da sua conta.", "success")
+    return redirect(url_for("checkout.address_book"))
+
+
+@checkout_bp.route(
+    "/finalizar-compra/endereco/<int:address_id>",
+    methods=["POST"],
+)
+@login_required
+def select_saved_address(address_id):
+    items, _subtotal = _build_cart_items()
+    if not items:
+        flash("Adicione produtos antes de selecionar um endereço para a compra.", "warning")
+        return redirect(url_for("cart.view_cart"))
+
+    address = _user_address_or_404(address_id)
+    if session.get("checkout_address_id") != address.id:
+        session.pop("checkout_shipping_method", None)
+    session["checkout_address_id"] = address.id
+    flash("Endereço selecionado para esta compra.", "success")
+    return redirect(url_for("checkout.address"))
 
 
 @checkout_bp.route("/finalizar-compra", methods=["GET", "POST"])
@@ -198,18 +347,7 @@ def address():
         user_id=current_user.id,
     ).first() if saved_address_id else None
 
-    if saved_address:
-        form = DeliveryAddressForm(obj=saved_address)
-        country_code, national_number = split_phone(saved_address.phone)
-        form.phone_country_code.data = country_code or "+55"
-        form.phone.data = national_number
-    else:
-        form = DeliveryAddressForm(
-            data={
-                "email": current_user.email,
-                "phone_country_code": "+55",
-            }
-        )
+    form = _address_form_for(saved_address)
 
     if form.validate_on_submit():
         saved_address, address_changed = _save_address_form(form)
@@ -257,6 +395,7 @@ def address():
         items=items,
         subtotal=subtotal,
         saved_address=saved_address,
+        saved_addresses=_saved_addresses(),
         shipping_options=DEMO_SHIPPING_OPTIONS,
         selected_shipping=selected_shipping,
         payment_options=DEMO_PAYMENT_OPTIONS,
@@ -404,6 +543,11 @@ def select_shipping():
             "auth/checkout/partials/saved_address.html",
             address=saved_address,
         )
+        address_choices_html = render_template(
+            "auth/checkout/partials/saved_addresses.html",
+            addresses=_saved_addresses(),
+            saved_address=saved_address,
+        )
 
         return jsonify(
             success=True,
@@ -412,6 +556,7 @@ def select_shipping():
             selected_shipping_name=option["name"],
             delivery_estimate=option["delivery_estimate"],
             address_summary_html=address_summary_html,
+            address_choices_html=address_choices_html,
             selected_payment_id=selected_payment["id"] if selected_payment else "",
             coupon_summary_html=coupon_summary_html,
         )

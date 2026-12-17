@@ -2,6 +2,7 @@ import os
 import sqlite3
 import tempfile
 import unittest
+from datetime import datetime, timedelta, timezone
 from decimal import Decimal
 from unittest.mock import patch
 
@@ -109,6 +110,7 @@ class ProductFeedbackTests(unittest.TestCase):
         self.assertEqual(detail.status_code, 200)
         self.assertIn("Perguntas".encode(), detail.data)
         self.assertIn("Opiniões".encode(), detail.data)
+        self.assertIn("Ainda não há opiniões para resumir.".encode(), detail.data)
 
         for path, data in (
             (f"/produto/{self.product_id}/perguntas", {"question": "Qual o prazo de garantia?"}),
@@ -215,6 +217,59 @@ class ProductFeedbackTests(unittest.TestCase):
         self.assertEqual(delete_response.status_code, 302)
         with self.app.app_context():
             self.assertIsNone(self.db.session.get(self.ProductOpinion, opinion_id))
+
+    def test_product_opinions_can_be_sorted_and_have_an_unverified_summary(self):
+        fixed_now = datetime(2026, 12, 17, 12, 0, tzinfo=timezone.utc)
+        records = (
+            (self.owner_id, 4, "Opinião mais antiga.", fixed_now - timedelta(days=2)),
+            (self.other_id, 5, "Opinião de nota alta.", fixed_now),
+            (self.admin_id, 1, "Opinião de nota baixa.", fixed_now - timedelta(days=1)),
+        )
+        with self.app.app_context():
+            self.db.session.add_all(
+                self.ProductOpinion(
+                    product_id=self.product_id,
+                    user_id=user_id,
+                    rating=rating,
+                    opinion=text,
+                    created_at=created_at,
+                    updated_at=created_at,
+                )
+                for user_id, rating, text, created_at in records
+            )
+            self.db.session.commit()
+
+        recent = self.client.get(f"/produto/{self.product_id}?opinion_sort=recent#opinioes")
+        self.assertEqual(recent.status_code, 200)
+        self.assertLess(
+            recent.data.index("Opinião de nota alta.".encode()),
+            recent.data.index("Opinião de nota baixa.".encode()),
+        )
+        self.assertIn(b"3,3 / 5", recent.data)
+        self.assertIn("Média de 3 opiniões".encode(), recent.data)
+        self.assertIn(b"compra verificada", recent.data)
+
+        highest = self.client.get(
+            f"/produto/{self.product_id}?opinion_sort=rating_high#opinioes"
+        )
+        self.assertLess(
+            highest.data.index("Opinião de nota alta.".encode()),
+            highest.data.index("Opinião mais antiga.".encode()),
+        )
+        self.assertIn(b'<option value="rating_high" selected>', highest.data)
+
+        lowest = self.client.get(
+            f"/produto/{self.product_id}?opinion_sort=rating_low#opinioes"
+        )
+        self.assertLess(
+            lowest.data.index("Opinião de nota baixa.".encode()),
+            lowest.data.index("Opinião de nota alta.".encode()),
+        )
+
+        invalid = self.client.get(
+            f"/produto/{self.product_id}?opinion_sort=unknown"
+        )
+        self.assertEqual(invalid.status_code, 400)
 
     def test_only_admin_can_create_or_edit_single_official_answer(self):
         self.create_question(self.owner_client, "O produto acompanha carregador?")

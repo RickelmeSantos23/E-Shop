@@ -116,6 +116,10 @@
                 if (savedAddressSummary && data.address_summary_html) {
                     savedAddressSummary.innerHTML = data.address_summary_html;
                 }
+                var savedAddressChoices = document.getElementById("checkoutSavedAddressChoices");
+                if (savedAddressChoices && data.address_choices_html) {
+                    savedAddressChoices.innerHTML = data.address_choices_html;
+                }
                 updateSelectedOption(data.selected_shipping_id);
                 feedback.replaceChildren();
 

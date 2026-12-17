@@ -282,8 +282,33 @@
                         <span class="section-kicker">EXPERIÊNCIAS DA COMUNIDADE</span>
                         <h2 id="opinionsTitle">Opiniões</h2>
                     </div>
-                    <span class="feedback-count">{{ opinions|length }} opiniões</span>
+                    <span class="feedback-count">{{ opinion_count }} opiniões</span>
                 </header>
+
+                <div class="feedback-opinion-controls">
+                    <div class="feedback-opinion-summary" aria-live="polite">
+                        {% if opinion_count %}
+                        <strong>{{ "%.1f"|format(opinion_average)|replace(".", ",") }} / 5</strong>
+                        <span>Média de {{ opinion_count }} opiniões publicadas.</span>
+                        {% else %}
+                        <span>Ainda não há opiniões para resumir.</span>
+                        {% endif %}
+                        <small>Não são avaliações de compra verificada.</small>
+                    </div>
+                    <form
+                        class="feedback-sort-form"
+                        method="get"
+                        action="{{ url_for('products.detail', product_id=product.id) }}#opinioes"
+                    >
+                        <label for="opinionSort">Ordenar por</label>
+                        <select id="opinionSort" name="opinion_sort">
+                            {% for value, label in opinion_sort_options.items() %}
+                            <option value="{{ value }}"{% if opinion_sort == value %} selected{% endif %}>{{ label }}</option>
+                            {% endfor %}
+                        </select>
+                        <button class="feedback-sort-button" type="submit">Aplicar</button>
+                    </form>
+                </div>
 
                 {% if current_user.is_authenticated and not user_opinion %}
                 <form class="feedback-form" method="post" action="{{ url_for('products.submit_opinion', product_id=product.id) }}">

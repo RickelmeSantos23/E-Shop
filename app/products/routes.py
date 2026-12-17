@@ -10,6 +10,11 @@ from app.products.services import filter_catalog_products
 
 
 products_bp = Blueprint("products", __name__)
+OPINION_SORT_OPTIONS = {
+    "recent": "Mais recentes",
+    "rating_high": "Maior nota",
+    "rating_low": "Menor nota",
+}
 
 
 @products_bp.route("/catalogo/filtros")
@@ -44,6 +49,10 @@ def detail(product_id):
     if product is None:
         abort(404)
 
+    opinion_sort = request.args.get("opinion_sort", "recent")
+    if opinion_sort not in OPINION_SORT_OPTIONS:
+        abort(400, description="Opção de ordenação de opiniões inválida.")
+
     categories = [
         row[0]
         for row in Product.query.with_entities(Product.category)
@@ -61,11 +70,32 @@ def detail(product_id):
         .order_by(ProductQuestion.created_at.desc(), ProductQuestion.id.desc())
         .all()
     )
-    opinions = (
-        ProductOpinion.query.options(selectinload(ProductOpinion.user))
-        .filter_by(product_id=product.id)
-        .order_by(ProductOpinion.created_at.desc(), ProductOpinion.id.desc())
-        .all()
+    opinion_query = ProductOpinion.query.options(
+        selectinload(ProductOpinion.user)
+    ).filter_by(product_id=product.id)
+    if opinion_sort == "rating_high":
+        opinion_query = opinion_query.order_by(
+            ProductOpinion.rating.desc(),
+            ProductOpinion.created_at.desc(),
+            ProductOpinion.id.desc(),
+        )
+    elif opinion_sort == "rating_low":
+        opinion_query = opinion_query.order_by(
+            ProductOpinion.rating.asc(),
+            ProductOpinion.created_at.desc(),
+            ProductOpinion.id.desc(),
+        )
+    else:
+        opinion_query = opinion_query.order_by(
+            ProductOpinion.created_at.desc(),
+            ProductOpinion.id.desc(),
+        )
+    opinions = opinion_query.all()
+    opinion_count = len(opinions)
+    opinion_average = (
+        sum(opinion.rating for opinion in opinions) / opinion_count
+        if opinion_count
+        else None
     )
     user_opinion = None
     if current_user.is_authenticated:
@@ -80,6 +110,10 @@ def detail(product_id):
         categories=categories,
         questions=questions,
         opinions=opinions,
+        opinion_sort=opinion_sort,
+        opinion_sort_options=OPINION_SORT_OPTIONS,
+        opinion_count=opinion_count,
+        opinion_average=opinion_average,
         user_opinion=user_opinion,
         question_form=QuestionForm(),
         opinion_form=OpinionForm(),

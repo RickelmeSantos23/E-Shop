@@ -24,6 +24,10 @@
                 <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9" /><path d="M12 7v5l3 2" /></svg>
                 <span><strong>Histórico</strong><small>Todos os pedidos</small></span>
             </a>
+            <a class="account-menu-action" href="{{ url_for('checkout.address_book') }}">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4h14v16H5z" /><path d="M9 8h6m-6 4h6m-6 4h3" /><path d="M3 7v10" /></svg>
+                <span><strong>Endereços</strong><small>Gerenciar endereços salvos</small></span>
+            </a>
             <a class="account-menu-action" href="{{ url_for('products.account_questions') }}">
                 <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9" /><path d="M9.6 9a2.5 2.5 0 1 1 4.3 1.7c-1.1 1-1.9 1.3-1.9 2.8M12 17h.01" /></svg>
                 <span><strong>Perguntas</strong><small>Suas perguntas</small></span>

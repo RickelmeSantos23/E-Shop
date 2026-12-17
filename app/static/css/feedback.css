@@ -29,6 +29,79 @@
     font-weight: 750;
 }
 
+.feedback-opinion-controls {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: .85rem;
+    margin: 0 0 1rem;
+}
+
+.feedback-opinion-summary {
+    display: grid;
+    gap: .2rem;
+    color: var(--eshop-muted);
+    font-size: .74rem;
+}
+
+.feedback-opinion-summary strong {
+    color: var(--eshop-blue);
+    font-family: var(--eshop-heading);
+    font-size: 1.05rem;
+}
+
+.feedback-opinion-summary small {
+    color: var(--eshop-muted);
+    font-size: .66rem;
+}
+
+.feedback-sort-form {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: .45rem;
+    margin: 0;
+}
+
+.feedback-sort-form label {
+    color: var(--eshop-muted);
+    font-size: .72rem;
+    font-weight: 650;
+}
+
+.feedback-sort-form select {
+    min-height: 2.5rem;
+    max-width: 100%;
+    padding: .45rem .65rem;
+    border: 1px solid var(--eshop-line);
+    border-radius: 7px;
+    background: var(--eshop-surface);
+    color: var(--eshop-text);
+    font: inherit;
+    font-size: .74rem;
+}
+
+.feedback-sort-form select:focus-visible {
+    outline: 2px solid var(--color-primary);
+    outline-offset: 2px;
+}
+
+.feedback-sort-button {
+    min-height: 2.5rem;
+    padding: .45rem .75rem;
+    border: 1px solid var(--color-primary);
+    border-radius: 7px;
+    background: var(--color-primary);
+    color: #fff;
+    font: inherit;
+    font-size: .72rem;
+    font-weight: 750;
+    cursor: pointer;
+}
+
+.feedback-sort-button:hover { background: var(--color-primary-hover); }
+
 .feedback-form {
     display: grid;
     gap: .6rem;
@@ -251,4 +324,6 @@
     .feedback-form { padding: .8rem; }
     .feedback-form-footer { align-items: stretch; }
     .feedback-form-footer .feedback-submit { width: 100%; }
+    .feedback-sort-form { width: 100%; }
+    .feedback-sort-form select { flex: 1; }
 }

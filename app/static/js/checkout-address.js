@@ -233,8 +233,12 @@
                 var savedAddressSummary = document.getElementById("checkoutSavedAddressSummary");
                 var deliveryPayment = document.getElementById("checkoutDeliveryPayment");
                 var couponSummary = document.getElementById("checkoutCouponSummary");
+                var savedAddressChoices = document.getElementById("checkoutSavedAddressChoices");
                 if (savedAddressSummary) {
                     savedAddressSummary.innerHTML = data.address_summary_html;
+                }
+                if (savedAddressChoices && data.address_choices_html) {
+                    savedAddressChoices.innerHTML = data.address_choices_html;
                 }
                 if (deliveryPayment) deliveryPayment.hidden = false;
                 if (couponSummary && data.coupon_summary_html) {
