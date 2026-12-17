@@ -6,15 +6,15 @@ Plataforma de e-commerce **demonstrativa** desenvolvida com **Python, Flask, SQL
 
 ## Funcionalidades atuais
 
-- **Catálogo e detalhes do produto:** vitrine com banners, categorias, busca e filtros, além de páginas individuais com disponibilidade, perguntas, respostas administrativas e opiniões.
+- **Catálogo e detalhes do produto:** vitrine com banners, categorias, busca e filtros, imagens de produto exibidas por inteiro e páginas individuais com disponibilidade, perguntas, respostas administrativas e opiniões.
 - **Opiniões:** ordenação por mais recentes, maior nota ou menor nota; média e quantidade calculadas no momento da exibição. O site informa que não são avaliações de compra verificada.
-- **Perguntas e respostas:** usuários autenticados podem publicar e gerenciar as próprias perguntas; administradores podem publicar ou editar respostas oficiais.
+- **Perguntas e respostas:** usuários autenticados podem publicar e gerenciar as próprias perguntas, com filtros e contagens de respondidas e aguardando resposta nas páginas do produto e da conta; administradores podem publicar ou editar respostas oficiais.
 - **Autenticação e segurança:** cadastro, login e logout com senhas protegidas por hash, proteção CSRF e isolamento de dados por usuário.
 - **Carrinho e cupons:** carrinho em sessão, validação do estoque disponível e cupons demonstrativos com datas comparadas em UTC. Os totais são atualizados sem recarregar a página.
 - **Endereços salvos:** gerenciamento de endereços restrito à conta autenticada e seleção no checkout. Editar ou remover um endereço não altera os snapshots dos pedidos já registrados.
 - **Checkout demonstrativo:** validação e salvamento assíncrono do endereço, seleção de DDI, consulta de CEP pelo ViaCEP com possibilidade de preenchimento manual, além de opções ilustrativas de frete e pagamento.
-- **Pedidos:** confirmação explícita cria registros locais com snapshots de itens, valores e endereço. O carrinho e o estado do checkout só são limpos após o registro.
-- **Conta:** Compras mostra os cinco pedidos mais recentes; Histórico lista todos os pedidos da conta em ordem cronológica decrescente, além das áreas de perguntas, opiniões e endereços.
+- **Pedidos:** confirmação explícita cria registros locais com snapshots de itens, valores e endereço. Compras e Histórico dão acesso ao comprovante demonstrativo com os detalhes congelados do pedido; mudanças posteriores em produtos ou endereços não alteram esses snapshots.
+- **Conta:** Compras mostra os cinco pedidos mais recentes; Histórico lista todos os pedidos da conta em ordem cronológica decrescente. Ambas as telas permitem abrir o comprovante demonstrativo, além de oferecer as áreas de perguntas, opiniões e endereços.
 - **Interface:** temas claro/escuro (`data-theme`), layout responsivo e paleta baseada em roxo para marca/ações, azul na estrutura, tons neutros para leitura e branco ou verde para valores financeiros. Ícones de interface usam SVG.
 
 ## Tecnologias
@@ -24,7 +24,7 @@ Plataforma de e-commerce **demonstrativa** desenvolvida com **Python, Flask, SQL
 - **Autenticação:** Flask-Login e Flask-Bcrypt.
 - **Formulários e segurança:** Flask-WTF e proteção CSRF.
 - **Frontend:** Jinja2, HTML5, CSS3 e JavaScript vanilla.
-- **Testes:** `unittest` (28 testes automatizados).
+- **Testes:** `unittest` (30 testes automatizados).
 - **Consulta de CEP:** ViaCEP; não há integração com transportadoras.
 
 ## Como executar localmente
@@ -99,7 +99,7 @@ Com o ambiente virtual ativado, execute:
 1. Entre na conta, adicione um produto ao carrinho e acesse **Finalizar compra**.
 2. Salve um endereço, selecione uma entrega e uma forma de pagamento demonstrativas.
 3. Clique em **Concluir pedido demonstrativo**.
-4. Confira o registro em **Minha conta > Compras** e a listagem completa em **Histórico**.
+4. Confira o registro em **Minha conta > Compras**, abra o comprovante demonstrativo e consulte a listagem completa em **Histórico**.
 
 O fluxo não cobra, não contrata transportadora, não envia produtos e não baixa o estoque.
 

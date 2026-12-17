@@ -458,7 +458,7 @@ html[data-theme="dark"] .theme-toggle .moon-icon { display: none; }
 }
 @media (max-width: 520px) {
     .product-grid { grid-template-columns: 1fr; gap: .9rem; }
-    .product-media { aspect-ratio: 16 / 10; }
+    .product-media { aspect-ratio: 4 / 3; }
     .product-card-body { padding: 1rem; }
     .product-card p { min-height: 0; }
     .trust-grid { grid-template-columns: 1fr; gap: .85rem; }
