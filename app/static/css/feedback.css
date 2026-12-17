@@ -72,7 +72,7 @@
 .feedback-question-filter.is-active span { color: #fff; }
 
 .feedback-question-filter:focus-visible {
-    outline: 2px solid var(--color-primary);
+    outline: 2px solid var(--eshop-blue);
     outline-offset: 2px;
 }
 
@@ -153,7 +153,7 @@
 }
 
 .feedback-sort-form select:focus-visible {
-    outline: 2px solid var(--color-primary);
+    outline: 2px solid var(--eshop-blue);
     outline-offset: 2px;
 }
 
@@ -209,7 +209,8 @@
 .feedback-form textarea:focus,
 .feedback-form input:focus {
     border-color: var(--color-primary);
-    outline: 3px solid rgba(var(--color-primary-rgb), .16);
+    outline: 2px solid var(--eshop-blue);
+    outline-offset: 2px;
 }
 
 .feedback-form-footer,

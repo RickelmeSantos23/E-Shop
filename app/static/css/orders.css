@@ -109,7 +109,7 @@
 }
 .order-item-product-link:hover { color: var(--color-primary); }
 .order-item-product-link:focus-visible {
-    outline: 2px solid var(--color-primary);
+    outline: 2px solid var(--eshop-blue);
     outline-offset: 2px;
 }
 .order-item-product-unavailable { color: var(--eshop-muted); font-size: .66rem; }
@@ -165,7 +165,7 @@
 .order-receipt-link:hover { background: var(--color-primary-hover); border-color: var(--color-primary-hover); }
 .order-receipt-link:focus-visible,
 .order-secondary-link:focus-visible {
-    outline: 2px solid var(--color-primary);
+    outline: 2px solid var(--eshop-blue);
     outline-offset: 2px;
 }
 .order-detail-actions {

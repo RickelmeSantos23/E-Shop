@@ -137,6 +137,7 @@
     border-color: var(--eshop-blue);
     box-shadow: 0 0 0 3px rgba(var(--color-primary-rgb), .1);
 }
+.checkout-input:focus-visible { outline: 2px solid var(--eshop-blue); outline-offset: 2px; }
 .checkout-input::placeholder { color: var(--eshop-muted); opacity: .75; }
 .checkout-input-short { max-width: 210px; }
 .checkout-field-hint { color: var(--eshop-muted); font-size: .68rem; }

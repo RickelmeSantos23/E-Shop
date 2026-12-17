@@ -87,7 +87,7 @@
     font: inherit;
     font-size: .8rem;
 }
-.cart-quantity-form input:focus-visible { outline: 2px solid var(--color-primary); outline-offset: 2px; }
+.cart-quantity-form input:focus-visible { outline: 2px solid var(--eshop-blue); outline-offset: 2px; }
 .cart-update-feedback {
     margin: -1rem 0 1.25rem;
     padding: .7rem .85rem;

@@ -12,9 +12,12 @@
                 var savedTheme = localStorage.getItem('eshop-theme');
                 if (savedTheme === 'dark' || savedTheme === 'light') {
                     document.documentElement.setAttribute('data-theme', savedTheme);
+                } else if (window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches) {
+                    document.documentElement.setAttribute('data-theme', 'dark');
                 }
             } catch (error) {
-                document.documentElement.setAttribute('data-theme', 'light');
+                var prefersDark = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
+                document.documentElement.setAttribute('data-theme', prefersDark ? 'dark' : 'light');
             }
         })();
     </script>

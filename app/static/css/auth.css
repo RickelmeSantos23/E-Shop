@@ -184,7 +184,7 @@
     transition: transform .2s ease, background-color .2s ease, box-shadow .2s ease;
 }
 .auth-submit:hover { transform: translateY(-1px); background: var(--color-primary-hover); box-shadow: 0 14px 28px rgba(49, 46, 129, .26); }
-.auth-submit:focus-visible { outline: 3px solid rgba(109, 40, 217, .45); outline-offset: 3px; }
+.auth-submit:focus-visible { outline: 3px solid var(--eshop-blue); outline-offset: 3px; }
 .auth-switch { margin: 1.35rem 0 0; color: var(--eshop-muted); font-size: .8rem; text-align: center; }
 .auth-switch a { color: var(--eshop-blue); font-weight: 750; }
 .auth-switch a:hover { color: var(--eshop-purple); }
@@ -248,6 +248,7 @@
     color: var(--eshop-blue);
 }
 .auth-back-home:focus-visible {
-    outline: 3px solid rgba(109, 40, 217, .45);
+    outline: 3px solid var(--eshop-blue);
     outline-offset: 3px;
 }
+.auth-input:focus-visible { outline: 2px solid var(--eshop-blue); outline-offset: 2px; }

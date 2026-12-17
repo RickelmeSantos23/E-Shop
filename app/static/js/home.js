@@ -37,12 +37,19 @@ document.addEventListener('DOMContentLoaded', function () {
     function setMobileNav(open) {
         if (!mobileNav) return;
 
+        var wasOpen = mobileNav.getAttribute('aria-hidden') === 'false';
         mobileNav.classList.toggle('is-hidden', !open);
         mobileNav.setAttribute('aria-hidden', open ? 'false' : 'true');
         document.body.classList.toggle('nav-open', open);
 
         if (openButton) {
             openButton.setAttribute('aria-expanded', open ? 'true' : 'false');
+        }
+
+        if (open && closeButton) {
+            closeButton.focus();
+        } else if (!open && wasOpen && openButton) {
+            openButton.focus();
         }
     }
 

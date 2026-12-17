@@ -40,7 +40,7 @@
 }
 .product-order-context-link:hover { border-color: var(--eshop-blue); }
 .product-order-context-link:focus-visible {
-    outline: 2px solid var(--color-primary);
+    outline: 2px solid var(--eshop-blue);
     outline-offset: 2px;
 }
 
@@ -198,7 +198,7 @@
 }
 .detail-back-link svg { width: 1.05rem; height: 1.05rem; }
 .detail-back-link:hover { transform: translateY(-2px); background: var(--color-primary-hover); box-shadow: 0 10px 24px rgba(49, 46, 129, .24); }
-.detail-back-link:focus-visible { outline: 3px solid rgba(109, 40, 217, .45); outline-offset: 3px; }
+.detail-back-link:focus-visible { outline: 3px solid var(--eshop-blue); outline-offset: 3px; }
 
 @media (max-width: 900px) {
     .product-detail { grid-template-columns: 1fr; gap: 1.8rem; }
