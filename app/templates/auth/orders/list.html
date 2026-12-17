@@ -1,0 +1,165 @@
+<!DOCTYPE html>
+<html lang="pt-BR" data-theme="light">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#312E81">
+    <title>{% if page == "purchases" %}Compras{% else %}Histórico de pedidos{% endif %} | E-Shop</title>
+    <script>
+        (function () {
+            try {
+                var savedTheme = localStorage.getItem('eshop-theme');
+                if (savedTheme === 'dark' || savedTheme === 'light') {
+                    document.documentElement.setAttribute('data-theme', savedTheme);
+                } else if (window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches) {
+                    document.documentElement.setAttribute('data-theme', 'dark');
+                }
+            } catch (error) {
+                document.documentElement.setAttribute('data-theme', 'light');
+            }
+        })();
+    </script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Sora:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/home.css') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/checkout.css') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/orders.css') }}">
+</head>
+<body>
+    <header class="checkout-topbar">
+        <div class="site-container checkout-topbar-inner">
+            <a class="brand" href="{{ url_for('home') }}" aria-label="E-Shop, voltar à loja">
+                <span class="brand-symbol" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M13.2 2.8 5.5 13h5.4l-.2 8.2L18.5 11h-5.4l.1-8.2Z" /></svg></span>
+                <span class="brand-copy"><strong>E-Shop<span>.</span></strong><small>TECNOLOGIA</small></span>
+            </a>
+            <div class="checkout-topbar-actions">
+                {% include "auth/partials/account_menu.html" %}
+                <button class="theme-toggle" id="themeToggle" type="button" aria-label="Alternar tema claro e escuro" title="Alternar tema">
+                    <svg class="sun-icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4" /><path d="M12 2v2m0 16v2M4.93 4.93l1.42 1.42m11.3 11.3 1.42 1.42M2 12h2m16 0h2M4.93 19.07l1.42-1.42m11.3-11.3 1.42-1.42" /></svg>
+                    <svg class="moon-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20.5 15.5A8.5 8.5 0 0 1 8.5 3.5 8.5 8.5 0 1 0 20.5 15.5Z" /></svg>
+                </button>
+                <a class="checkout-back-link" href="{{ url_for('home') }}">Voltar à loja</a>
+            </div>
+        </div>
+    </header>
+
+    <main class="checkout-page orders-page">
+        <div class="site-container">
+            <div class="checkout-heading">
+                <span class="section-kicker">MINHA CONTA</span>
+                <h1>{% if page == "purchases" %}Compras recentes{% else %}Histórico de pedidos{% endif %}</h1>
+                <p>
+                    {% if page == "purchases" %}
+                    Seus {{ recent_orders_limit }} pedidos demonstrativos mais recentes.
+                    {% else %}
+                    Todos os seus pedidos demonstrativos, do mais recente ao mais antigo.
+                    {% endif %}
+                    Nenhum deles representa cobrança ou envio real.
+                </p>
+            </div>
+
+            <nav class="orders-tabs" aria-label="Pedidos da conta">
+                <a href="{{ url_for('orders.purchases') }}"{% if page == "purchases" %} aria-current="page" class="is-active"{% endif %}>Compras</a>
+                <a href="{{ url_for('orders.history') }}"{% if page == "history" %} aria-current="page" class="is-active"{% endif %}>Histórico</a>
+            </nav>
+
+            {% with messages = get_flashed_messages(with_categories=true) %}
+                {% if messages %}
+                <div class="checkout-flashes" role="status" aria-live="polite">
+                    {% for category, message in messages %}
+                    <p class="checkout-flash checkout-flash-{{ category }}">{{ message }}</p>
+                    {% endfor %}
+                </div>
+                {% endif %}
+            {% endwith %}
+
+            {% if orders %}
+            <div class="orders-list">
+                {% for order in orders %}
+                <article class="order-card">
+                    <header class="order-card-header">
+                        <div>
+                            <span class="order-kicker">PEDIDO DEMONSTRATIVO</span>
+                            <h2>Pedido #{{ order.id }}</h2>
+                            <p>Registrado em {{ order.created_at.strftime("%d/%m/%Y %H:%M") }} UTC</p>
+                        </div>
+                        <span class="order-demo-status">Sem cobrança ou envio real</span>
+                    </header>
+
+                    <div class="order-details-grid">
+                        <div>
+                            <span>Entrega ilustrativa</span>
+                            <strong>{{ order.shipping_label }} · {{ order.shipping_estimate }}</strong>
+                        </div>
+                        <div>
+                            <span>Pagamento demonstrativo</span>
+                            <strong>{{ order.payment_method_label }}</strong>
+                        </div>
+                        <div class="order-address">
+                            <span>Endereço salvo no pedido</span>
+                            <strong>{{ order.recipient }} · {{ order.street }}, {{ order.number }}{% if order.complement %}, {{ order.complement }}{% endif %}</strong>
+                            <small>{{ order.neighborhood }}, {{ order.city }} - {{ order.state }}, CEP {{ order.postal_code }}</small>
+                            <small>Telefone: {{ order.phone|format_phone }}</small>
+                        </div>
+                    </div>
+
+                    <div class="order-items" aria-label="Itens do pedido">
+                        {% for item in order.items %}
+                        <div class="order-item">
+                            <div>
+                                <strong>{{ item.product_name }}</strong>
+                                <span>{{ item.quantity }} × R$ {{ "%.2f"|format(item.unit_price)|replace(".", ",") }}</span>
+                            </div>
+                            <b>R$ {{ "%.2f"|format(item.line_subtotal)|replace(".", ",") }}</b>
+                        </div>
+                        {% endfor %}
+                    </div>
+
+                    <dl class="order-totals">
+                        <div><dt>Subtotal</dt><dd>R$ {{ "%.2f"|format(order.subtotal)|replace(".", ",") }}</dd></div>
+                        {% if order.coupon_code %}
+                        <div><dt>Cupom {{ order.coupon_code }}</dt><dd>− R$ {{ "%.2f"|format(order.coupon_discount)|replace(".", ",") }}</dd></div>
+                        {% endif %}
+                        <div><dt>Frete demonstrativo</dt><dd>R$ {{ "%.2f"|format(order.shipping_amount)|replace(".", ",") }}</dd></div>
+                        <div class="order-grand-total"><dt>Total demonstrativo</dt><dd>R$ {{ "%.2f"|format(order.total)|replace(".", ",") }}</dd></div>
+                    </dl>
+
+                    <p class="order-disclaimer">
+                        Este registro é apenas demonstrativo. Não houve cobrança, contratação de transportadora ou baixa de estoque.
+                    </p>
+                </article>
+                {% endfor %}
+            </div>
+            {% else %}
+            <section class="orders-empty">
+                <h2>Nenhum pedido registrado</h2>
+                <p>Quando você concluir um checkout demonstrativo, o pedido aparecerá aqui.</p>
+                <a href="{{ url_for('home') }}">Explorar produtos</a>
+            </section>
+            {% endif %}
+        </div>
+    </main>
+
+    <footer class="checkout-footer">
+        <div class="site-container"><span>© 2026 E-Shop. Todos os direitos reservados.</span><span>Pedidos exclusivamente demonstrativos.</span></div>
+    </footer>
+    <script>
+        (function () {
+            var toggle = document.getElementById("themeToggle");
+            if (!toggle) {
+                return;
+            }
+            toggle.addEventListener("click", function () {
+                var nextTheme = document.documentElement.getAttribute("data-theme") === "dark" ? "light" : "dark";
+                document.documentElement.setAttribute("data-theme", nextTheme);
+                try {
+                    localStorage.setItem("eshop-theme", nextTheme);
+                } catch (error) {
+                    // The current page still changes theme when storage is unavailable.
+                }
+            });
+        })();
+    </script>
+</body>
+</html>
