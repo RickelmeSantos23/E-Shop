@@ -128,6 +128,11 @@
                     <p class="order-disclaimer">
                         Este registro é apenas demonstrativo. Não houve cobrança, contratação de transportadora ou baixa de estoque.
                     </p>
+                    <div class="order-card-actions">
+                        <a class="order-receipt-link" href="{{ url_for('orders.detail', order_id=order.id) }}">
+                            Ver comprovante demonstrativo
+                        </a>
+                    </div>
                 </article>
                 {% endfor %}
             </div>

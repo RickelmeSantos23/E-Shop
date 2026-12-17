@@ -1,5 +1,6 @@
 from flask import Blueprint, render_template
 from flask_login import current_user, login_required
+from sqlalchemy.orm import selectinload
 
 from app.orders.models import Order
 
@@ -12,7 +13,8 @@ RECENT_ORDERS_LIMIT = 5
 @login_required
 def purchases():
     orders = (
-        Order.query.filter_by(user_id=current_user.id)
+        Order.query.options(selectinload(Order.items))
+        .filter_by(user_id=current_user.id)
         .order_by(Order.created_at.desc(), Order.id.desc())
         .limit(RECENT_ORDERS_LIMIT)
         .all()
@@ -29,7 +31,8 @@ def purchases():
 @login_required
 def history():
     orders = (
-        Order.query.filter_by(user_id=current_user.id)
+        Order.query.options(selectinload(Order.items))
+        .filter_by(user_id=current_user.id)
         .order_by(Order.created_at.desc(), Order.id.desc())
         .all()
     )
@@ -39,3 +42,14 @@ def history():
         page="history",
         recent_orders_limit=RECENT_ORDERS_LIMIT,
     )
+
+
+@orders_bp.route("/conta/pedidos/<int:order_id>")
+@login_required
+def detail(order_id):
+    order = (
+        Order.query.options(selectinload(Order.items))
+        .filter_by(id=order_id, user_id=current_user.id)
+        .first_or_404()
+    )
+    return render_template("auth/orders/detail.html", order=order)

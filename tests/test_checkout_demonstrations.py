@@ -782,6 +782,7 @@ class CheckoutDemonstrationTests(unittest.TestCase):
             "/finalizar-compra",
             "/conta/compras",
             "/conta/historico",
+            "/conta/pedidos/1",
             "/conta/enderecos",
             "/conta/enderecos/novo",
         ):
@@ -888,6 +889,122 @@ class CheckoutDemonstrationTests(unittest.TestCase):
         self.assertEqual(history.data.count(b'class="order-card"'), 6)
         for order_id in order_ids:
             self.assertIn(f"Pedido #{order_id}".encode(), history.data)
+
+    def test_order_receipt_shows_snapshots_and_rejects_another_users_order(self):
+        from app.auth.models import User
+        from app.checkout.models import Coupon, UserAddress
+        from app.orders.services import create_demo_order
+        from app.extensions import bcrypt
+
+        with self.app.app_context():
+            coupon = Coupon(
+                code="RECIBO10",
+                description="Desconto demonstrativo para este comprovante.",
+                discount_type="fixed",
+                discount_value=Decimal("10.00"),
+                minimum_subtotal=Decimal("0.00"),
+                active=True,
+            )
+            other_user = User(
+                username="receipt-other",
+                email="receipt-other@example.com",
+                password=bcrypt.generate_password_hash("Passw0rd!").decode("utf-8"),
+            )
+            self.db.session.add_all([coupon, other_user])
+            self.db.session.flush()
+            other_address = UserAddress(
+                user_id=other_user.id,
+                recipient="Outra Pessoa",
+                email=other_user.email,
+                phone="11988887777",
+                postal_code="20040002",
+                street="Rua de Outro",
+                number="20",
+                complement=None,
+                neighborhood="Centro",
+                city="Rio de Janeiro",
+                state="RJ",
+            )
+            self.db.session.add(other_address)
+            self.db.session.commit()
+
+            own_order = create_demo_order(
+                user_id=self.user_id,
+                raw_cart={str(self.product_id): 2},
+                address_id=self.address_id,
+                shipping_method_id="padrao",
+                payment_method_id="pix",
+                coupon_id=coupon.id,
+            )
+            other_order = create_demo_order(
+                user_id=other_user.id,
+                raw_cart={str(self.product_id): 1},
+                address_id=other_address.id,
+                shipping_method_id="padrao",
+                payment_method_id="pix",
+                coupon_id=None,
+            )
+            own_order_id = own_order.id
+            other_order_id = other_order.id
+            shipping_label = own_order.shipping_label
+            shipping_estimate = own_order.shipping_estimate
+            payment_label = own_order.payment_method_label
+
+            product = self.db.session.get(self.Product, self.product_id)
+            product.name = "Produto com nome alterado"
+            product.price = Decimal("999.00")
+            address = self.db.session.get(self.UserAddress, self.address_id)
+            address.street = "Rua atualizada"
+            address.city = "Campinas"
+            self.db.session.commit()
+
+        login = self.client.post(
+            "/login",
+            data={
+                "email": "checkout@example.com",
+                "password": "Passw0rd!",
+            },
+        )
+        self.assertEqual(login.status_code, 302)
+
+        for path in ("/conta/compras", "/conta/historico"):
+            listing = self.client.get(path)
+            self.assertEqual(listing.status_code, 200)
+            self.assertIn(
+                f'href="/conta/pedidos/{own_order_id}"'.encode(),
+                listing.data,
+            )
+
+        receipt = self.client.get(f"/conta/pedidos/{own_order_id}")
+        self.assertEqual(receipt.status_code, 200)
+        for expected in (
+            f"Pedido #{own_order_id}",
+            "Produto de teste",
+            "2 × R$ 250,00",
+            "R$ 500,00",
+            "RECIBO10",
+            "Desconto demonstrativo para este comprovante.",
+            "R$ 10,00",
+            "R$ 19,90",
+            "R$ 509,90",
+            shipping_label,
+            shipping_estimate,
+            payment_label,
+            "Pessoa Teste",
+            "Rua Teste",
+            "São Paulo",
+            "Status: Demonstrativo",
+            "Não houve cobrança",
+        ):
+            with self.subTest(expected=expected):
+                self.assertIn(expected.encode(), receipt.data)
+        self.assertNotIn(b"Produto com nome alterado", receipt.data)
+        self.assertNotIn(b"Rua atualizada", receipt.data)
+        self.assertNotIn(b"Campinas", receipt.data)
+        self.assertEqual(
+            self.client.get(f"/conta/pedidos/{other_order_id}").status_code,
+            404,
+        )
 
     def test_invalid_stock_or_payment_does_not_create_order_or_clear_cart(self):
         self.set_cart(self.product_id)
