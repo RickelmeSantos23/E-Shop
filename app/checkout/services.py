@@ -1,4 +1,4 @@
-from datetime import datetime
+from datetime import datetime, timezone
 from decimal import Decimal, ROUND_HALF_UP
 import re
 
@@ -193,15 +193,21 @@ def find_payment_option(option_id):
     )
 
 
+def _as_utc_aware(value):
+    if value.tzinfo is None or value.utcoffset() is None:
+        return value.replace(tzinfo=timezone.utc)
+    return value.astimezone(timezone.utc)
+
+
 def coupon_problem(coupon, subtotal):
     """Return a validation message, or None when the coupon can be applied."""
     if not coupon or not coupon.active:
         return "Esse cupom não existe ou está indisponível."
 
-    now = datetime.utcnow()
-    if coupon.valid_from and now < coupon.valid_from:
+    now = datetime.now(timezone.utc)
+    if coupon.valid_from and now < _as_utc_aware(coupon.valid_from):
         return "Esse cupom ainda não está válido."
-    if coupon.expires_at and now > coupon.expires_at:
+    if coupon.expires_at and now > _as_utc_aware(coupon.expires_at):
         return "A validade desse cupom terminou."
     if coupon.discount_type not in {"percentage", "fixed"}:
         return "A regra desse cupom está inválida."

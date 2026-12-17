@@ -51,7 +51,7 @@ class Product(db.Model):
 
     created_at = db.Column(
         db.DateTime,
-        default=datetime.utcnow
+        default=lambda: datetime.now(timezone.utc).replace(tzinfo=None),
     )
 
     def __repr__(self):

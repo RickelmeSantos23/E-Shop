@@ -1,4 +1,5 @@
 import unittest
+from datetime import datetime, timedelta, timezone
 from decimal import Decimal
 from unittest.mock import patch
 
@@ -95,6 +96,47 @@ class CheckoutDemonstrationTests(unittest.TestCase):
     def set_cart(self, product_id):
         with self.client.session_transaction() as state:
             state["cart"] = {str(product_id): 1}
+
+    def test_coupon_dates_accept_naive_and_aware_utc_values(self):
+        from app.checkout.services import coupon_problem
+
+        now = datetime.now(timezone.utc)
+        yesterday = now - timedelta(days=1)
+        tomorrow = now + timedelta(days=1)
+        coupon = self.Coupon(
+            code="DATAS-UTC",
+            description="Cupom para validar datas UTC.",
+            discount_type="fixed",
+            discount_value=Decimal("10.00"),
+            minimum_subtotal=Decimal("0.00"),
+            active=True,
+        )
+
+        for valid_from, expires_at in (
+            (yesterday, tomorrow),
+            (
+                yesterday.replace(tzinfo=None),
+                tomorrow.replace(tzinfo=None),
+            ),
+            (yesterday, tomorrow.replace(tzinfo=None)),
+            (yesterday.replace(tzinfo=None), tomorrow),
+        ):
+            coupon.valid_from = valid_from
+            coupon.expires_at = expires_at
+            self.assertIsNone(coupon_problem(coupon, Decimal("100.00")))
+
+        coupon.valid_from = tomorrow
+        self.assertEqual(
+            coupon_problem(coupon, Decimal("100.00")),
+            "Esse cupom ainda não está válido.",
+        )
+
+        coupon.valid_from = yesterday.replace(tzinfo=None)
+        coupon.expires_at = yesterday
+        self.assertEqual(
+            coupon_problem(coupon, Decimal("100.00")),
+            "A validade desse cupom terminou.",
+        )
 
     def test_guest_can_apply_coupon_and_see_updated_cart_total(self):
         self.set_cart(self.product_id)
@@ -246,6 +288,7 @@ class CheckoutDemonstrationTests(unittest.TestCase):
         self.assertFalse(changed.get_json()["payment_enabled"])
         self.assertEqual(changed.get_json()["selected_payment_id"], "pix")
         self.assertIn("Rua Nova", changed.get_json()["address_summary_html"])
+        self.assertIn("Rua Nova", changed.get_json()["address_choices_html"])
 
     def test_invalid_phone_returns_json_errors_without_saving_address(self):
         self.set_cart(self.product_id)
@@ -531,8 +574,217 @@ class CheckoutDemonstrationTests(unittest.TestCase):
 
         self.assertEqual(self.client.get("/").status_code, 200)
 
+    def test_account_can_add_a_saved_address(self):
+        login = self.client.post(
+            "/login",
+            data={"email": "checkout@example.com", "password": "Passw0rd!"},
+        )
+        self.assertEqual(login.status_code, 302)
+
+        add_page = self.client.get("/conta/enderecos/novo")
+        self.assertEqual(add_page.status_code, 200)
+        response = self.client.post(
+            "/conta/enderecos/novo",
+            data={
+                "recipient": "Novo Destinatário",
+                "email": "checkout@example.com",
+                "phone_country_code": "+55",
+                "phone": "11977776666",
+                "postal_code": "20040002",
+                "street": "Rua Nova",
+                "number": "45",
+                "complement": "",
+                "neighborhood": "Centro",
+                "city": "Rio de Janeiro",
+                "state": "RJ",
+            },
+        )
+        self.assertEqual(response.status_code, 302)
+        with self.app.app_context():
+            saved_address = self.UserAddress.query.filter_by(
+                user_id=self.user_id,
+                street="Rua Nova",
+            ).one()
+            self.assertEqual(saved_address.phone, "+5511977776666")
+        self.assertEqual(self.client.get("/conta/enderecos").status_code, 200)
+
+    def test_saved_addresses_are_private_and_can_be_selected_for_checkout(self):
+        from app.auth.models import User
+
+        with self.app.app_context():
+            other_user = User(
+                username="address-owner",
+                email="address-owner@example.com",
+                password="unused-test-password",
+            )
+            own_address = self.UserAddress(
+                user_id=self.user_id,
+                recipient="Outra Pessoa",
+                email="checkout@example.com",
+                phone="+5511988887777",
+                postal_code="20040002",
+                street="Rua do Segundo Endereço",
+                number="20",
+                complement=None,
+                neighborhood="Centro",
+                city="Rio de Janeiro",
+                state="RJ",
+            )
+            self.db.session.add_all([other_user, own_address])
+            self.db.session.flush()
+            foreign_address = self.UserAddress(
+                user_id=other_user.id,
+                recipient="Endereço Privado",
+                email=other_user.email,
+                phone="+5511977776666",
+                postal_code="30130000",
+                street="Rua Privada",
+                number="30",
+                complement=None,
+                neighborhood="Centro",
+                city="Belo Horizonte",
+                state="MG",
+            )
+            self.db.session.add(foreign_address)
+            self.db.session.commit()
+            own_address_id = own_address.id
+            foreign_address_id = foreign_address.id
+
+        self.set_cart(self.product_id)
+        login = self.client.post(
+            "/login",
+            data={"email": "checkout@example.com", "password": "Passw0rd!"},
+        )
+        self.assertEqual(login.status_code, 302)
+
+        address_book = self.client.get("/conta/enderecos")
+        self.assertEqual(address_book.status_code, 200)
+        self.assertIn(b"Rua do Segundo Endere", address_book.data)
+        self.assertNotIn(b"Rua Privada", address_book.data)
+        self.assertEqual(
+            self.client.get(
+                f"/conta/enderecos/{own_address_id}/editar"
+            ).status_code,
+            200,
+        )
+        self.assertEqual(
+            self.client.get(
+                f"/conta/enderecos/{foreign_address_id}/editar"
+            ).status_code,
+            404,
+        )
+        self.assertEqual(
+            self.client.post(
+                f"/conta/enderecos/{foreign_address_id}/excluir"
+            ).status_code,
+            404,
+        )
+
+        with self.client.session_transaction() as state:
+            state["checkout_address_id"] = self.address_id
+            state["checkout_shipping_method"] = "padrao"
+        foreign_selection = self.client.post(
+            f"/finalizar-compra/endereco/{foreign_address_id}"
+        )
+        self.assertEqual(foreign_selection.status_code, 404)
+        with self.client.session_transaction() as state:
+            self.assertEqual(state["checkout_address_id"], self.address_id)
+            self.assertEqual(state["checkout_shipping_method"], "padrao")
+
+        selected = self.client.post(f"/finalizar-compra/endereco/{own_address_id}")
+        self.assertEqual(selected.status_code, 302)
+        with self.client.session_transaction() as state:
+            self.assertEqual(state["checkout_address_id"], own_address_id)
+            self.assertNotIn("checkout_shipping_method", state)
+
+        checkout_page = self.client.get("/finalizar-compra")
+        self.assertEqual(checkout_page.status_code, 200)
+        self.assertIn(b"Rua do Segundo Endere", checkout_page.data)
+        self.assertIn(b"Usar um endere", checkout_page.data)
+
+        with self.client.session_transaction() as state:
+            state["checkout_shipping_method"] = "padrao"
+            state["checkout_payment_method"] = "pix"
+        deleted = self.client.post(
+            f"/conta/enderecos/{own_address_id}/excluir"
+        )
+        self.assertEqual(deleted.status_code, 302)
+        with self.client.session_transaction() as state:
+            self.assertNotIn("checkout_address_id", state)
+            self.assertNotIn("checkout_shipping_method", state)
+            self.assertNotIn("checkout_payment_method", state)
+
+    def test_editing_and_deleting_address_preserves_order_address_snapshot(self):
+        from app.orders.services import create_demo_order
+
+        with self.app.app_context():
+            order = create_demo_order(
+                user_id=self.user_id,
+                raw_cart={str(self.product_id): 1},
+                address_id=self.address_id,
+                shipping_method_id="padrao",
+                payment_method_id="pix",
+                coupon_id=None,
+            )
+            order_id = order.id
+
+        login = self.client.post(
+            "/login",
+            data={"email": "checkout@example.com", "password": "Passw0rd!"},
+        )
+        self.assertEqual(login.status_code, 302)
+        with self.client.session_transaction() as state:
+            state["checkout_address_id"] = self.address_id
+            state["checkout_shipping_method"] = "padrao"
+
+        edited = self.client.post(
+            f"/conta/enderecos/{self.address_id}/editar",
+            data={
+                "recipient": "Nome Atualizado",
+                "email": "checkout@example.com",
+                "phone_country_code": "+55",
+                "phone": "11888887777",
+                "postal_code": "20040002",
+                "street": "Rua Atualizada",
+                "number": "99",
+                "complement": "Casa 2",
+                "neighborhood": "Bairro Novo",
+                "city": "Rio de Janeiro",
+                "state": "RJ",
+            },
+        )
+        self.assertEqual(edited.status_code, 302)
+        with self.app.app_context():
+            address = self.db.session.get(self.UserAddress, self.address_id)
+            order = self.db.session.get(self.Order, order_id)
+            self.assertEqual(address.city, "Rio de Janeiro")
+            self.assertEqual(order.recipient, "Pessoa Teste")
+            self.assertEqual(order.street, "Rua Teste")
+            self.assertEqual(order.city, "São Paulo")
+            self.assertEqual(order.state, "SP")
+            self.assertEqual(order.postal_code, "01001000")
+
+        with self.client.session_transaction() as state:
+            self.assertNotIn("checkout_shipping_method", state)
+        deleted = self.client.post(
+            f"/conta/enderecos/{self.address_id}/excluir"
+        )
+        self.assertEqual(deleted.status_code, 302)
+        with self.app.app_context():
+            self.assertIsNone(self.db.session.get(self.UserAddress, self.address_id))
+            order = self.db.session.get(self.Order, order_id)
+            self.assertEqual(order.street, "Rua Teste")
+            self.assertEqual(order.city, "São Paulo")
+            self.assertEqual(len(order.items), 1)
+
     def test_order_pages_require_login(self):
-        for path in ("/finalizar-compra", "/conta/compras", "/conta/historico"):
+        for path in (
+            "/finalizar-compra",
+            "/conta/compras",
+            "/conta/historico",
+            "/conta/enderecos",
+            "/conta/enderecos/novo",
+        ):
             response = self.client.get(path)
             self.assertEqual(response.status_code, 302)
             self.assertIn("/login?next=", response.headers["Location"])
