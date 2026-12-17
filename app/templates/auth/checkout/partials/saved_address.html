@@ -1,0 +1,6 @@
+<section class="checkout-saved-notice" aria-label="Endereço salvo">
+    <strong>Endereço salvo na sua conta</strong>
+    <span>{{ address.recipient }} · {{ address.street }}, {{ address.number }}{% if address.complement %}, {{ address.complement }}{% endif %}</span>
+    <span>{{ address.neighborhood }}, {{ address.city }} - {{ address.state }}, CEP {{ address.postal_code }}</span>
+    <span>{{ address.email }} · Telefone: {{ address.phone|format_phone }}</span>
+</section>

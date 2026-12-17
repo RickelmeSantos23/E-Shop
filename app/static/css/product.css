@@ -138,7 +138,7 @@
 }
 .detail-price {
     margin: 0;
-    color: var(--eshop-blue);
+    color: var(--color-accent-text);
     font-family: var(--eshop-heading);
     font-size: clamp(2rem, 3.5vw, 2.8rem);
     font-weight: 800;
@@ -155,9 +155,9 @@
     font-size: .79rem;
 }
 .stock-indicator { width: .55rem; height: .55rem; flex: 0 0 auto; border-radius: 50%; }
-.stock-indicator.is-available { background: var(--color-accent); box-shadow: 0 0 0 4px rgba(16, 185, 129, .12); }
+.stock-indicator.is-available { background: var(--color-primary); box-shadow: 0 0 0 4px rgba(var(--color-primary-rgb), .12); }
 .stock-indicator.is-unavailable { background: #dc2626; box-shadow: 0 0 0 4px rgba(220, 38, 38, .12); }
-.stock-status { color: var(--color-accent-text); font-weight: 750; }
+.stock-status { color: var(--eshop-blue); font-weight: 750; }
 .stock-status-unavailable { color: #dc2626; }
 .stock-quantity { margin-left: .25rem; }
 .detail-actions { display: flex; flex-wrap: wrap; gap: .75rem; }

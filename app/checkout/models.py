@@ -10,7 +10,7 @@ class UserAddress(db.Model):
     user_id = db.Column(db.Integer, db.ForeignKey("user.id"), nullable=False, index=True)
     recipient = db.Column(db.String(120), nullable=False)
     email = db.Column(db.String(120), nullable=False)
-    phone = db.Column(db.String(11), nullable=False)
+    phone = db.Column(db.String(20), nullable=False)
     postal_code = db.Column(db.String(8), nullable=False)
     street = db.Column(db.String(160), nullable=False)
     number = db.Column(db.String(20), nullable=False)

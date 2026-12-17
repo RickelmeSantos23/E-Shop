@@ -25,11 +25,20 @@ def create_app():
 
     # Imports locais evitam dependências circulares durante a criação do app.
     from app.auth.models import User
+    from app.auth.commands import register_auth_commands
     from app.auth.routes import auth
     from app.cart.routes import cart_bp, get_cart_count
     from app.checkout.routes import checkout_bp
+    from app.checkout.services import format_phone
     from app.checkout.seed import seed_demo_coupons
-    from app.products.models import Product
+    from app.orders.models import Order, OrderItem
+    from app.orders.routes import orders_bp
+    from app.products.models import (
+        Product,
+        ProductAnswer,
+        ProductOpinion,
+        ProductQuestion,
+    )
     from app.products.routes import products_bp
 
     @login_manager.user_loader
@@ -40,6 +49,9 @@ def create_app():
     app.register_blueprint(products_bp)
     app.register_blueprint(cart_bp)
     app.register_blueprint(checkout_bp)
+    app.register_blueprint(orders_bp)
+    register_auth_commands(app)
+    app.add_template_filter(format_phone, "format_phone")
 
     @app.context_processor
     def inject_cart_count():

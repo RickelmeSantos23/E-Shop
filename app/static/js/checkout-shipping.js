@@ -5,6 +5,7 @@
     var shippingForm = document.querySelector(".checkout-shipping-form");
     var feedback = document.getElementById("checkoutShippingFeedback");
     var summary = document.getElementById("checkoutCouponSummary");
+    var completeOrderButton = document.getElementById("checkoutCompleteOrderButton");
 
     if (!addressForm || !shippingForm || !feedback || !summary || typeof fetch !== "function") {
         return;
@@ -111,15 +112,26 @@
 
                 clearFieldErrors();
                 summary.innerHTML = data.coupon_summary_html;
+                var savedAddressSummary = document.getElementById("checkoutSavedAddressSummary");
+                if (savedAddressSummary && data.address_summary_html) {
+                    savedAddressSummary.innerHTML = data.address_summary_html;
+                }
                 updateSelectedOption(data.selected_shipping_id);
                 feedback.replaceChildren();
 
                 var paymentForm = document.getElementById("checkoutPaymentForm");
+                addressForm.dataset.addressSaved = "true";
+                addressForm.dataset.addressDirty = "false";
                 if (paymentForm) {
                     paymentForm.dataset.paymentEnabled = "true";
                     paymentForm.querySelectorAll('input[name="payment_method"], button[type="submit"]').forEach(function (control) {
                         control.disabled = false;
                     });
+                    if (completeOrderButton) {
+                        completeOrderButton.disabled =
+                            !paymentForm.dataset.selectedPayment ||
+                            addressForm.dataset.addressDirty === "true";
+                    }
                 }
                 var paymentUnavailable = document.getElementById("checkoutPaymentUnavailable");
                 if (paymentUnavailable) {
@@ -149,8 +161,12 @@
             });
     });
 
-    addressForm.addEventListener("input", function (event) {
+    function markAddressDirty(event) {
         var field = event.target;
+        addressForm.dataset.addressDirty = "true";
+        if (completeOrderButton) {
+            completeOrderButton.disabled = true;
+        }
         if (field && field.hasAttribute("aria-invalid")) {
             field.removeAttribute("aria-invalid");
             var wrapper = field.closest(".checkout-field");
@@ -160,5 +176,8 @@
                 });
             }
         }
-    });
+    }
+
+    addressForm.addEventListener("input", markAddressDirty);
+    addressForm.addEventListener("change", markAddressDirty);
 })();

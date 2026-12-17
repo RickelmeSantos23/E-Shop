@@ -4,6 +4,8 @@
     var form = document.getElementById("checkoutPaymentForm");
     var feedback = document.getElementById("checkoutPaymentFeedback");
     var summary = document.getElementById("checkoutCouponSummary");
+    var completeOrderButton = document.getElementById("checkoutCompleteOrderButton");
+    var addressForm = document.getElementById("checkoutAddressForm");
 
     if (!form || !feedback || !summary || typeof fetch !== "function") {
         return;
@@ -87,6 +89,11 @@
                 summary.innerHTML = data.coupon_summary_html;
                 form.dataset.selectedPayment = data.selected_payment_id;
                 selectOption(data.selected_payment_id);
+                if (completeOrderButton) {
+                    completeOrderButton.disabled =
+                        form.dataset.paymentEnabled !== "true" ||
+                        (addressForm && addressForm.dataset.addressDirty === "true");
+                }
                 showFeedback(data.message, false);
             })
             .catch(function (error) {
