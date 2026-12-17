@@ -218,6 +218,75 @@ class ProductFeedbackTests(unittest.TestCase):
         with self.app.app_context():
             self.assertIsNone(self.db.session.get(self.ProductOpinion, opinion_id))
 
+    def test_questions_can_be_filtered_by_answer_status_on_product_and_account(self):
+        self.create_question(self.owner_client, "Qual o prazo da garantia?")
+        self.create_question(self.owner_client, "Quando o produto será enviado?")
+        self.create_question(self.other_client, "A pergunta privada de outra conta?")
+
+        with self.app.app_context():
+            owner_questions = (
+                self.ProductQuestion.query.filter_by(user_id=self.owner_id)
+                .order_by(self.ProductQuestion.id.asc())
+                .all()
+            )
+            answered_question_id = owner_questions[0].id
+
+        answer = self.admin_client.post(
+            f"/admin/perguntas/{answered_question_id}/responder",
+            data={"answer": "A garantia é de doze meses."},
+        )
+        self.assertEqual(answer.status_code, 302)
+
+        product_answered = self.client.get(
+            f"/produto/{self.product_id}?question_status=answered#perguntas"
+        )
+        self.assertEqual(product_answered.status_code, 200)
+        self.assertIn("Qual o prazo da garantia?".encode(), product_answered.data)
+        self.assertNotIn("Quando o produto será enviado?".encode(), product_answered.data)
+        self.assertIn("Respondida pela loja".encode(), product_answered.data)
+        product_answered_html = product_answered.data.decode()
+        self.assertRegex(product_answered_html, r"Todas\s*<span>3</span>")
+        self.assertRegex(product_answered_html, r"Respondidas\s*<span>1</span>")
+        self.assertRegex(product_answered_html, r"Aguardando resposta\s*<span>2</span>")
+
+        product_waiting = self.client.get(
+            f"/produto/{self.product_id}?question_status=waiting#perguntas"
+        )
+        self.assertIn("Quando o produto será enviado?".encode(), product_waiting.data)
+        self.assertNotIn("Qual o prazo da garantia?".encode(), product_waiting.data)
+        self.assertIn("Aguardando resposta".encode(), product_waiting.data)
+
+        owner_answered = self.owner_client.get(
+            "/conta/perguntas?question_status=answered"
+        )
+        self.assertIn("Qual o prazo da garantia?".encode(), owner_answered.data)
+        self.assertNotIn("Quando o produto será enviado?".encode(), owner_answered.data)
+        self.assertNotIn("A pergunta privada de outra conta?".encode(), owner_answered.data)
+
+        owner_waiting = self.owner_client.get(
+            "/conta/perguntas?question_status=waiting"
+        )
+        self.assertIn("Quando o produto será enviado?".encode(), owner_waiting.data)
+        self.assertNotIn("Qual o prazo da garantia?".encode(), owner_waiting.data)
+        self.assertNotIn("A pergunta privada de outra conta?".encode(), owner_waiting.data)
+        self.assertRegex(
+            owner_waiting.data.decode(),
+            r"Aguardando resposta\s*<span>1</span>",
+        )
+
+        self.assertEqual(
+            self.client.get(
+                f"/produto/{self.product_id}?question_status=unknown"
+            ).status_code,
+            400,
+        )
+        self.assertEqual(
+            self.owner_client.get(
+                "/conta/perguntas?question_status=unknown"
+            ).status_code,
+            400,
+        )
+
     def test_product_opinions_can_be_sorted_and_have_an_unverified_summary(self):
         fixed_now = datetime(2026, 12, 17, 12, 0, tzinfo=timezone.utc)
         records = (

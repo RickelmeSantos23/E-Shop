@@ -56,6 +56,20 @@
                 <a href="{{ url_for('products.account_opinions') }}"{% if section == "opinions" %} aria-current="page" class="is-active"{% endif %}>Opiniões</a>
             </nav>
 
+            {% if section == "questions" %}
+            <nav class="feedback-question-filters" aria-label="Filtrar minhas perguntas por resposta">
+                {% for status, label in question_status_options.items() %}
+                <a
+                    class="feedback-question-filter{% if question_status == status %} is-active{% endif %}"
+                    href="{{ url_for('products.account_questions', question_status=status) }}"
+                    {% if question_status == status %}aria-current="page"{% endif %}
+                >
+                    {{ label }} <span>{{ question_counts[status] }}</span>
+                </a>
+                {% endfor %}
+            </nav>
+            {% endif %}
+
             {% with messages = get_flashed_messages(with_categories=true) %}
             {% if messages %}
             <div class="checkout-flashes" role="status" aria-live="polite">
@@ -75,6 +89,11 @@
                         <time datetime="{{ record.created_at.isoformat() }}">{{ record.created_at.strftime("%d/%m/%Y") }}</time>
                     </div>
                     {% if section == "questions" %}
+                    {% if record.answer %}
+                    <span class="feedback-question-status is-answered">Respondida pela loja</span>
+                    {% else %}
+                    <span class="feedback-question-status is-waiting">Aguardando resposta</span>
+                    {% endif %}
                     <p class="feedback-body">{{ record.question }}</p>
                     {% if record.answer %}
                     <div class="official-answer">
@@ -105,9 +124,15 @@
             </div>
             {% else %}
             <section class="feedback-empty-state">
+                {% if section == "questions" and question_counts.all %}
+                <h2>Nenhuma pergunta neste filtro</h2>
+                <p>Altere o filtro para ver as perguntas restantes da sua conta.</p>
+                <a class="feedback-secondary-link" href="{{ url_for('products.account_questions') }}">Ver todas as perguntas</a>
+                {% else %}
                 <h2>Nenhuma contribuição por enquanto</h2>
                 <p>Quando você enviar uma pergunta ou opinião em um produto, ela aparecerá aqui.</p>
                 <a class="feedback-submit" href="{{ url_for('home') }}#produtos">Explorar produtos</a>
+                {% endif %}
             </section>
             {% endif %}
         </div>

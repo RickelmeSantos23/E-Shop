@@ -227,8 +227,20 @@
                         <span class="section-kicker">DÚVIDAS SOBRE O PRODUTO</span>
                         <h2 id="questionsTitle">Perguntas</h2>
                     </div>
-                    <span class="feedback-count">{{ questions|length }} perguntas</span>
+                    <span class="feedback-count">{{ question_counts.all }} perguntas</span>
                 </header>
+
+                <nav class="feedback-question-filters" aria-label="Filtrar perguntas por resposta">
+                    {% for status, label in question_status_options.items() %}
+                    <a
+                        class="feedback-question-filter{% if question_status == status %} is-active{% endif %}"
+                        href="{{ url_for('products.detail', product_id=product.id, question_status=status, opinion_sort=opinion_sort) }}#perguntas"
+                        {% if question_status == status %}aria-current="page"{% endif %}
+                    >
+                        {{ label }} <span>{{ question_counts[status] }}</span>
+                    </a>
+                    {% endfor %}
+                </nav>
 
                 {% if current_user.is_authenticated %}
                 <form class="feedback-form" method="post" action="{{ url_for('products.ask_question', product_id=product.id) }}">
@@ -253,6 +265,11 @@
                         <div class="feedback-card-meta">
                             <strong>{{ question.user.username }}</strong>
                             <time datetime="{{ question.created_at.isoformat() }}">{{ question.created_at.strftime("%d/%m/%Y") }}</time>
+                            {% if question.answer %}
+                            <span class="feedback-question-status is-answered">Respondida pela loja</span>
+                            {% else %}
+                            <span class="feedback-question-status is-waiting">Aguardando resposta</span>
+                            {% endif %}
                         </div>
                         <p class="feedback-body">{{ question.question }}</p>
                         {% if question.answer %}
@@ -271,7 +288,15 @@
                         {% endif %}
                     </article>
                     {% else %}
-                    <p class="feedback-empty">Ainda não há perguntas sobre este produto.</p>
+                    <p class="feedback-empty">
+                        {% if question_status == "answered" %}
+                        Ainda não há perguntas respondidas sobre este produto.
+                        {% elif question_status == "waiting" %}
+                        Não há perguntas aguardando resposta neste produto.
+                        {% else %}
+                        Ainda não há perguntas sobre este produto.
+                        {% endif %}
+                    </p>
                     {% endfor %}
                 </div>
             </section>

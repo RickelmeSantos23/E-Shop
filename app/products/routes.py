@@ -15,6 +15,30 @@ OPINION_SORT_OPTIONS = {
     "rating_high": "Maior nota",
     "rating_low": "Menor nota",
 }
+QUESTION_STATUS_OPTIONS = {
+    "all": "Todas",
+    "answered": "Respondidas",
+    "waiting": "Aguardando resposta",
+}
+
+
+def _questions_for_status(questions, status):
+    if status not in QUESTION_STATUS_OPTIONS:
+        abort(400, description="Filtro de perguntas inválido.")
+
+    answered_questions = [question for question in questions if question.answer]
+    waiting_questions = [question for question in questions if not question.answer]
+    question_counts = {
+        "all": len(questions),
+        "answered": len(answered_questions),
+        "waiting": len(waiting_questions),
+    }
+    questions_by_status = {
+        "all": questions,
+        "answered": answered_questions,
+        "waiting": waiting_questions,
+    }
+    return questions_by_status[status], question_counts
 
 
 @products_bp.route("/catalogo/filtros")
@@ -61,7 +85,7 @@ def detail(product_id):
         .order_by(Product.category)
         .all()
     ]
-    questions = (
+    all_questions = (
         ProductQuestion.query.options(
             selectinload(ProductQuestion.user),
             selectinload(ProductQuestion.answer),
@@ -69,6 +93,11 @@ def detail(product_id):
         .filter_by(product_id=product.id)
         .order_by(ProductQuestion.created_at.desc(), ProductQuestion.id.desc())
         .all()
+    )
+    question_status = request.args.get("question_status", "all")
+    questions, question_counts = _questions_for_status(
+        all_questions,
+        question_status,
     )
     opinion_query = ProductOpinion.query.options(
         selectinload(ProductOpinion.user)
@@ -109,6 +138,9 @@ def detail(product_id):
         product=product,
         categories=categories,
         questions=questions,
+        question_status=question_status,
+        question_status_options=QUESTION_STATUS_OPTIONS,
+        question_counts=question_counts,
         opinions=opinions,
         opinion_sort=opinion_sort,
         opinion_sort_options=OPINION_SORT_OPTIONS,
@@ -190,15 +222,27 @@ def submit_opinion(product_id):
 @products_bp.route("/conta/perguntas")
 @login_required
 def account_questions():
-    questions = (
-        ProductQuestion.query.filter_by(user_id=current_user.id)
+    all_questions = (
+        ProductQuestion.query.options(
+            selectinload(ProductQuestion.product),
+            selectinload(ProductQuestion.answer),
+        )
+        .filter_by(user_id=current_user.id)
         .order_by(ProductQuestion.created_at.desc(), ProductQuestion.id.desc())
         .all()
+    )
+    question_status = request.args.get("question_status", "all")
+    questions, question_counts = _questions_for_status(
+        all_questions,
+        question_status,
     )
     return render_template(
         "auth/feedback/account.html",
         section="questions",
         records=questions,
+        question_status=question_status,
+        question_status_options=QUESTION_STATUS_OPTIONS,
+        question_counts=question_counts,
     )
 
 
