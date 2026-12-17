@@ -9,7 +9,7 @@
             <div class="cart-item-main">
                 <span class="cart-item-category">{{ item.product.category }}</span>
                 <h2><a href="{{ url_for('products.detail', product_id=item.product.id) }}">{{ item.product.name }}</a></h2>
-                <p class="cart-item-unit-price">R$ {{ "%.2f"|format(item.product.price|float)|replace(".", ",") }} cada</p>
+                <p class="cart-item-unit-price"><span class="cart-money">R$ {{ "%.2f"|format(item.product.price|float)|replace(".", ",") }}</span> cada</p>
 
                 <div class="cart-item-controls">
                     <form class="cart-quantity-form" method="post" action="{{ url_for('cart.update_quantity', product_id=item.product.id) }}">
@@ -45,7 +45,7 @@
                         <span class="cart-summary-product-quantity">{{ item.quantity }}x</span>
                         {% endif %}
                     </div>
-                    <small>R$ {{ "%.2f"|format(item.product.price|float)|replace(".", ",") }} cada</small>
+                    <small><span class="cart-money">R$ {{ "%.2f"|format(item.product.price|float)|replace(".", ",") }}</span> cada</small>
                 </div>
                 <strong>R$ {{ "%.2f"|format(item.subtotal|float)|replace(".", ",") }}</strong>
             </div>

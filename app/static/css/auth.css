@@ -34,10 +34,10 @@
     padding: clamp(2rem, 5vw, 4.5rem);
     overflow: hidden;
     border: 1px solid rgba(120, 160, 255, .18);
-    border-radius: 22px;
+    border-radius: 16px;
     background: var(--color-secondary);
     color: #fff;
-    box-shadow: 0 24px 70px rgba(7, 17, 42, .18);
+    box-shadow: 0 16px 40px rgba(7, 17, 42, .14);
     isolation: isolate;
 }
 
@@ -107,6 +107,7 @@
     color: #93c5fd;
     font-size: .75rem;
 }
+.auth-benefit-icon svg { width: .78rem; height: .78rem; stroke-width: 2.4; }
 
 .auth-showcase-caption {
     position: absolute;
@@ -122,7 +123,7 @@
     align-self: center;
     padding: clamp(1.6rem, 3vw, 2.5rem);
     border: 1px solid var(--eshop-line);
-    border-radius: 18px;
+    border-radius: 14px;
     background: var(--eshop-surface);
     box-shadow: var(--eshop-shadow);
 }
@@ -211,13 +212,13 @@
 @media (max-width: 720px) {
     .auth-topbar { min-height: 72px; }
     .auth-layout, .auth-layout-register { grid-template-columns: 1fr; width: min(92%, 480px); gap: 1.2rem; padding: 1rem 0 2rem; }
-    .auth-showcase { min-height: auto; padding: 1.7rem; border-radius: 16px; }
+    .auth-showcase { min-height: auto; padding: 1.7rem; border-radius: 14px; }
     .auth-showcase h1 { max-width: 480px; margin-top: .7rem; font-size: 2rem; }
     .auth-showcase > p { font-size: .83rem; }
     .auth-benefits { grid-template-columns: 1fr; gap: .65rem; margin-top: 1.25rem; }
     .auth-benefits > div { font-size: .76rem; }
     .auth-showcase-caption { display: none; }
-    .auth-card { padding: 1.4rem; border-radius: 14px; }
+    .auth-card { padding: 1.4rem; border-radius: 12px; }
     .auth-card-heading { margin-bottom: 1.25rem; }
     .auth-footer { flex-direction: column; gap: .35rem; padding: 1rem 0 1.25rem; font-size: .63rem; }
 }

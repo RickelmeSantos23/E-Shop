@@ -23,7 +23,7 @@
             {% if applied_coupon.discount_type == "percentage" %}
             {{ "%.0f"|format(applied_coupon.discount_value|float) }}% de desconto
             {% else %}
-            R$ {{ "%.2f"|format(applied_coupon.discount_value|float)|replace(".", ",") }} de desconto
+            <strong class="checkout-money">R$ {{ "%.2f"|format(applied_coupon.discount_value|float)|replace(".", ",") }}</strong> de desconto
             {% endif %}
             {% if applied_coupon.expires_at %} · Válido até {{ applied_coupon.expires_at.strftime("%d/%m/%Y") }}{% endif %}
         </span>

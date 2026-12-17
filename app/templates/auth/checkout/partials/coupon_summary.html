@@ -8,7 +8,7 @@
 <div class="checkout-summary-shipping">
     <span>Frete{% if selected_shipping %} · {{ selected_shipping.name }}{% endif %}</span>
     {% if selected_shipping %}
-    <strong>R$ {{ "%.2f"|format(selected_shipping.price|float)|replace(".", ",") }}</strong>
+    <strong class="checkout-money">R$ {{ "%.2f"|format(selected_shipping.price|float)|replace(".", ",") }}</strong>
     {% else %}
     <strong>A definir</strong>
     {% endif %}

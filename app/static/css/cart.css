@@ -73,6 +73,7 @@
 }
 .cart-item-main h2 a:hover { color: var(--eshop-blue); }
 .cart-item-unit-price { margin: .35rem 0 .7rem; color: var(--eshop-muted); font-size: .76rem; }
+.cart-item-unit-price .cart-money { color: var(--color-accent-text); font-weight: 650; }
 .cart-item-controls { display: flex; align-items: center; flex-wrap: wrap; gap: .75rem; }
 .cart-quantity-form { display: inline-flex; align-items: center; gap: .4rem; }
 .cart-quantity-form input {
@@ -118,7 +119,7 @@ html[data-theme="dark"] .cart-update-feedback.is-error { color: #FCA5A5; }
 .cart-remove-button { color: var(--eshop-muted); }
 .cart-item-total { display: grid; justify-items: end; gap: .35rem; white-space: nowrap; }
 .cart-item-total span { color: var(--eshop-muted); font-size: .68rem; }
-.cart-item-total strong { color: var(--eshop-text); font-family: var(--eshop-heading); font-size: .98rem; }
+.cart-item-total strong { color: var(--color-accent-text); font-family: var(--eshop-heading); font-size: .98rem; }
 
 .cart-summary {
     position: sticky;
@@ -131,7 +132,7 @@ html[data-theme="dark"] .cart-update-feedback.is-error { color: #FCA5A5; }
 }
 .cart-summary h2 { margin: 0 0 1.1rem; color: var(--eshop-text); font-family: var(--eshop-heading); font-size: 1.05rem; }
 .cart-summary-row { display: flex; align-items: center; justify-content: space-between; gap: .8rem; color: var(--eshop-muted); font-size: .8rem; }
-.cart-summary-row strong { color: var(--eshop-text); font-weight: 700; }
+.cart-summary-row strong { color: var(--color-accent-text); font-weight: 700; }
 .cart-summary-total { margin-top: .9rem; padding-top: .9rem; border-top: 1px solid var(--eshop-line); color: var(--eshop-text); font-weight: 750; }
 .cart-summary-total strong { color: var(--color-accent-text); font-family: var(--eshop-heading); font-size: 1.3rem; }
 .cart-summary-note { margin: .95rem 0 1rem; color: var(--eshop-muted); font-size: .72rem; line-height: 1.6; }
@@ -255,10 +256,9 @@ html[data-theme="dark"] .cart-update-feedback.is-error { color: #FCA5A5; }
     color: var(--eshop-muted);
     font-size: .67rem;
 }
-
 .cart-summary-product > strong {
     padding-top: .05rem;
-    color: var(--eshop-text);
+    color: var(--color-accent-text);
     font-size: .78rem;
     font-weight: 700;
     white-space: nowrap;

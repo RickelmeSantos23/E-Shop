@@ -72,6 +72,12 @@
                         <span class="checkout-secure-note">Conta identificada</span>
                     </div>
 
+                    <div id="checkoutSavedAddressChoices">
+                        {% with addresses=saved_addresses %}
+                        {% include "auth/checkout/partials/saved_addresses.html" %}
+                        {% endwith %}
+                    </div>
+
                     <div id="checkoutSavedAddressSummary" aria-live="polite">
                         {% if saved_address %}
                         {% with address=saved_address %}
@@ -164,7 +170,7 @@
 
                     <p class="checkout-address-feedback" id="checkoutAddressFeedback" role="status" aria-live="polite" hidden></p>
 
-                    <p class="checkout-next-note">O endereço utilizado nesta compra fica associado à sua conta. O gerenciamento de vários endereços ficará disponível futuramente na área Minha Conta.</p>
+                    <p class="checkout-next-note">Gerencie seus endereços salvos em Minha conta. Alterações neste formulário não modificam pedidos já registrados.</p>
 
                     <div id="checkoutDeliveryPayment" {% if not saved_address %}hidden{% endif %}>
                     <section class="checkout-shipping-section" aria-labelledby="shippingTitle">
@@ -303,7 +309,7 @@
                         <div class="checkout-summary-item">
                             <div>
                                 <strong>{{ item.product.name }}</strong>
-                                <span>{{ item.quantity }}x · R$ {{ "%.2f"|format(item.product.price|float)|replace(".", ",") }} cada</span>
+                                <span>{{ item.quantity }}x · <strong class="checkout-money">R$ {{ "%.2f"|format(item.product.price|float)|replace(".", ",") }}</strong> cada</span>
                             </div>
                             <b>R$ {{ "%.2f"|format(item.subtotal|float)|replace(".", ",") }}</b>
                         </div>
