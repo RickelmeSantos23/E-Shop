@@ -19,7 +19,8 @@
                     document.documentElement.setAttribute('data-theme', 'dark');
                 }
             } catch (error) {
-                document.documentElement.setAttribute('data-theme', 'light');
+                var prefersDark = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
+                document.documentElement.setAttribute('data-theme', prefersDark ? 'dark' : 'light');
             }
         })();
     </script>
@@ -35,9 +36,9 @@
 <body>
     <div class="announcement-bar">
         <div class="site-container announcement-inner">
-            <p><span class="announcement-dot"></span> Frete grátis acima de <span class="financial-value">R$ 299</span> para todo o Brasil</p>
+            <p><span class="announcement-dot"></span> Loja demonstrativa: sem pagamentos ou entregas reais</p>
             <div class="announcement-links">
-                <span>Até 12x sem juros</span>
+                <span>Catálogo e fluxo de compra para demonstração</span>
                 {% if current_user.is_authenticated %}
                 <a href="#footer">Minha conta</a>
                 {% else %}
@@ -113,11 +114,12 @@
 
         <nav class="main-nav" aria-label="Navegação principal">
             <div class="site-container nav-inner">
-                <a class="nav-link" href="{{ url_for('home') }}">Início</a>
+                <a class="nav-link" href="{{ url_for('home') }}" data-home-top>Início</a>
                 <a class="nav-link is-active" href="#produtos" data-show-all>Todos os produtos</a>
                 {% for category in categories %}
                 <a class="nav-link" href="#produtos" data-category-filter="{{ category.name|lower }}">{{ category.name }}</a>
                 {% endfor %}
+                <a class="nav-link nav-link-offers" href="#produtos" data-featured-filter>Destaques</a>
                 <a class="nav-link nav-link-offers" href="#produtos" data-offer-filter>Ofertas</a>
             </div>
         </nav>
@@ -137,12 +139,13 @@
                 </svg></button>
         </div>
         <nav class="mobile-nav-links" aria-label="Menu móvel">
-            <a class="nav-close-link" href="{{ url_for('home') }}">Início <span>↗</span></a>
+            <a class="nav-close-link" href="{{ url_for('home') }}" data-home-top>Início <span>↗</span></a>
             <a class="nav-close-link" href="#produtos" data-show-all>Todos os produtos <span>↗</span></a>
             <a class="nav-close-link" href="{{ url_for('cart.view_cart') }}">Carrinho <span>{{ cart_count }}</span></a>
             {% for category in categories %}
             <a class="nav-close-link" href="#produtos" data-category-filter="{{ category.name|lower }}">{{ category.name }} <span>↗</span></a>
             {% endfor %}
+            <a class="nav-close-link" href="#produtos" data-featured-filter>Destaques <span>↗</span></a>
             <a class="nav-close-link" href="#produtos" data-offer-filter>Ofertas <span>↗</span></a>
             {% if current_user.is_authenticated %}
             <form class="mobile-logout-form" method="post" action="{{ url_for('auth.logout') }}">
@@ -166,6 +169,13 @@
     {% endwith %}
 
     <main id="top">
+        {% set hero_state = namespace(count=1) %}
+        {% if banner_products['headset'] %}
+        {% set hero_state.count = hero_state.count + 1 %}
+        {% endif %}
+        {% if banner_products['teclado'] %}
+        {% set hero_state.count = hero_state.count + 1 %}
+        {% endif %}
         {% if banner_products["controle"] %}
         <section class="hero-stage" id="heroShell" aria-label="Destaques da E-Shop">
             <div class="hero-stage-glow"></div>
@@ -175,55 +185,50 @@
 
                     <div class="hero-grid">
                         <div class="hero-copy">
-                            <span class="hero-kicker">CONTROLE GAMER</span>
+                            <span class="hero-kicker">VITRINE E-SHOP / EM DESTAQUE</span>
                             <h1 class="hero-title">
-                                Mais controle para
-                                <span>o seu próximo desafio.</span>
+                                Mais controle
+                                <span>no seu jogo.</span>
                             </h1>
                             <p class="hero-lede">{{ banner_products['controle'].description }}</p>
 
                             <div class="hero-actions">
+                                <div class="hero-price">
+                                    <span class="hero-price-label">Preço demonstrativo</span>
+                                    <strong class="financial-value">R$ {{ "%.2f"|format(banner_products['controle'].price|float)|replace(".", ",") }}</strong>
+                                </div>
                                 <a class="hero-cta"
                                     href="{{ url_for('products.detail', product_id=banner_products['controle'].id) }}">
                                     Ver produto <span aria-hidden="true">→</span>
                                 </a>
-                                <a class="hero-link"
-                                    href="{{ url_for('products.detail', product_id=banner_products['controle'].id) }}">
-                                    Conferir detalhes <span aria-hidden="true">↗</span>
-                                </a>
                             </div>
 
                             <ul class="hero-facts">
-                                <li><span class="fact-check">✓</span> {{ banner_products['controle'].category }}</li>
-                                <li><span class="fact-check">✓</span> {{ banner_products['controle'].stock }} unidades
-                                    em estoque</li>
-                                <li><span class="fact-check">✓</span> Confira os detalhes</li>
+                                <li>{{ banner_products['controle'].category }}</li>
+                                <li>Produto disponível no catálogo demonstrativo</li>
                             </ul>
                         </div>
 
                         <div class="hero-visual">
                             <div class="hero-glow"></div>
-                            <a class="hero-frame hero-image-link"
-                                href="{{ url_for('products.detail', product_id=banner_products['controle'].id) }}"
-                                aria-label="Ver Controle Gamer">
-                                <img src="https://files.cdn-files-a.com/admin/system_photos_stock/800_695abc3b30e8c.jpg?format=avif&amp;ratio=16%3A9"
-                                    alt="{{ banner_products['controle'].name }}" fetchpriority="high"
-                                    data-fallback="{{ url_for('static', filename='images/banner_principal.png') }}"
-                                    onerror="this.onerror=null; this.src=this.dataset.fallback;">
-                            </a>
-                            <div class="hero-chip hero-chip-a">
-                                <span class="hero-chip-label">PRODUTO</span>
-                                <strong>Controle Gamer</strong>
-                            </div>
-                            <div class="hero-chip hero-chip-b">
-                                <span class="hero-chip-label">PREÇO</span>
-                                <strong>R$ {{ "%.2f"|format(banner_products['controle'].price|float)|replace(".", ",")
-                                    }}</strong>
+                            <div class="hero-frame">
+                                <a class="hero-image-link"
+                                    href="{{ url_for('products.detail', product_id=banner_products['controle'].id) }}"
+                                    aria-label="Ver Controle Gamer">
+                                    <img src="{{ url_for('static', filename=banner_products['controle'].image) }}"
+                                        alt="{{ banner_products['controle'].name }}" fetchpriority="high">
+                                    <span class="hero-product-badge">Destaque</span>
+                                </a>
+                                <div class="hero-image-caption">
+                                    <strong>{{ banner_products['controle'].name }}</strong>
+                                    <span>{{ banner_products['controle'].category }}</span>
+                                </div>
                             </div>
                         </div>
                     </div>
                 </article>
 
+                {% if banner_products['headset'] %}
                 <article class="hero-slide" data-hero-slide="1" aria-hidden="true">
 
                     <div class="hero-grid">
@@ -236,47 +241,42 @@
                             <p class="hero-lede">{{ banner_products['headset'].description }}</p>
 
                             <div class="hero-actions">
+                                <div class="hero-price">
+                                    <span class="hero-price-label">Preço demonstrativo</span>
+                                    <strong class="financial-value">R$ {{ "%.2f"|format(banner_products['headset'].price|float)|replace(".", ",") }}</strong>
+                                </div>
                                 <a class="hero-cta"
                                     href="{{ url_for('products.detail', product_id=banner_products['headset'].id) }}">
                                     Ver produto <span aria-hidden="true">→</span>
                                 </a>
-                                <a class="hero-link"
-                                    href="{{ url_for('products.detail', product_id=banner_products['headset'].id) }}">
-                                    Conferir detalhes <span aria-hidden="true">↗</span>
-                                </a>
                             </div>
 
                             <ul class="hero-facts">
-                                <li><span class="fact-check">✓</span> {{ banner_products['headset'].category }}</li>
-                                <li><span class="fact-check">✓</span> {{ banner_products['headset'].stock }} unidades em
-                                    estoque</li>
-                                <li><span class="fact-check">✓</span> Confira os detalhes</li>
+                                <li>{{ banner_products['headset'].category }}</li>
+                                <li>Produto disponível no catálogo demonstrativo</li>
                             </ul>
                         </div>
 
                         <div class="hero-visual">
                             <div class="hero-glow"></div>
-                            <a class="hero-frame hero-image-link"
-                                href="{{ url_for('products.detail', product_id=banner_products['headset'].id) }}"
-                                aria-label="Ver Headset Gamer">
-                                <img src="https://files.cdn-files-a.com/admin/system_photos_stock/800_6af79497ed5fa.jpg?format=avif&amp;ratio=16%3A9"
-                                    alt="{{ banner_products['headset'].name }}" loading="lazy"
-                                    data-fallback="{{ url_for('static', filename='images/banner_principal.png') }}"
-                                    onerror="this.onerror=null; this.src=this.dataset.fallback;">
-                            </a>
-                            <div class="hero-chip hero-chip-a">
-                                <span class="hero-chip-label">PRODUTO</span>
-                                <strong>Headset Gamer</strong>
-                            </div>
-                            <div class="hero-chip hero-chip-b">
-                                <span class="hero-chip-label">PREÇO</span>
-                                <strong>R$ {{ "%.2f"|format(banner_products['headset'].price|float)|replace(".", ",")
-                                    }}</strong>
+                            <div class="hero-frame">
+                                <a class="hero-image-link"
+                                    href="{{ url_for('products.detail', product_id=banner_products['headset'].id) }}"
+                                    aria-label="Ver Headset Gamer">
+                                    <img src="{{ url_for('static', filename=banner_products['headset'].image) }}"
+                                        alt="{{ banner_products['headset'].name }}" loading="lazy">
+                                </a>
+                                <div class="hero-image-caption">
+                                    <strong>{{ banner_products['headset'].name }}</strong>
+                                    <span>{{ banner_products['headset'].category }}</span>
+                                </div>
                             </div>
                         </div>
                     </div>
                 </article>
+                {% endif %}
 
+                {% if banner_products['teclado'] %}
                 <article class="hero-slide" data-hero-slide="2" aria-hidden="true">
 
                     <div class="hero-grid">
@@ -289,59 +289,59 @@
                             <p class="hero-lede">{{ banner_products['teclado'].description }}</p>
 
                             <div class="hero-actions">
+                                <div class="hero-price">
+                                    <span class="hero-price-label">Preço demonstrativo</span>
+                                    <strong class="financial-value">R$ {{ "%.2f"|format(banner_products['teclado'].price|float)|replace(".", ",") }}</strong>
+                                </div>
                                 <a class="hero-cta"
                                     href="{{ url_for('products.detail', product_id=banner_products['teclado'].id) }}">
                                     Ver produto <span aria-hidden="true">→</span>
                                 </a>
-                                <a class="hero-link"
-                                    href="{{ url_for('products.detail', product_id=banner_products['teclado'].id) }}">
-                                    Conferir detalhes <span aria-hidden="true">↗</span>
-                                </a>
                             </div>
 
                             <ul class="hero-facts">
-                                <li><span class="fact-check">✓</span> {{ banner_products['teclado'].category }}</li>
-                                <li><span class="fact-check">✓</span> {{ banner_products['teclado'].stock }} unidades em
-                                    estoque</li>
-                                <li><span class="fact-check">✓</span> Confira os detalhes</li>
+                                <li>{{ banner_products['teclado'].category }}</li>
+                                <li>Produto disponível no catálogo demonstrativo</li>
                             </ul>
                         </div>
 
                         <div class="hero-visual">
-                        <div class="hero-glow"></div>
-                        <a class="hero-frame hero-image-link"
-                            href="{{ url_for('products.detail', product_id=banner_products['teclado'].id) }}"
-                            aria-label="Ver Teclado Mecânico">
-                            <img src="https://files.cdn-files-a.com/admin/system_photos_stock/800_695ac5d99d0c1.jpg?format=avif&amp;ratio=16%3A9"
-                                alt="{{ banner_products['teclado'].name }}" loading="lazy"
-                                data-fallback="{{ url_for('static', filename='images/banner_principal.png') }}"
-                                onerror="this.onerror=null; this.src=this.dataset.fallback;">
-                        </a>
-                        <div class="hero-chip hero-chip-a">
-                            <span class="hero-chip-label">PRODUTO</span>
-                            <strong>Teclado Mecânico</strong>
-                        </div>
-                        <div class="hero-chip hero-chip-b">
-                            <span class="hero-chip-label">PREÇO</span>
-                            <strong>R$ {{ "%.2f"|format(banner_products['teclado'].price|float)|replace(".", ",")
-                                }}</strong>
+                            <div class="hero-glow"></div>
+                            <div class="hero-frame">
+                                <a class="hero-image-link"
+                                    href="{{ url_for('products.detail', product_id=banner_products['teclado'].id) }}"
+                                    aria-label="Ver Teclado Mecânico">
+                                    <img src="{{ url_for('static', filename=banner_products['teclado'].image) }}"
+                                        alt="{{ banner_products['teclado'].name }}" loading="lazy">
+                                </a>
+                                <div class="hero-image-caption">
+                                    <strong>{{ banner_products['teclado'].name }}</strong>
+                                    <span>{{ banner_products['teclado'].category }}</span>
+                                </div>
+                            </div>
                         </div>
                     </div>
-            </div>
-            </article>
+                </article>
+                {% endif %}
             </div>
 
             <div class="site-container hero-rail">
                 <div class="hero-dots" role="group" aria-label="Selecionar destaque">
                     <button class="hero-dot is-active" type="button" data-hero-dot="0" aria-label="Destaque 1"
                         aria-pressed="true"></button>
-                    <button class="hero-dot" type="button" data-hero-dot="1" aria-label="Destaque 2"
-                        aria-pressed="false"></button>
-                    <button class="hero-dot" type="button" data-hero-dot="2" aria-label="Destaque 3"
-                        aria-pressed="false"></button>
+                    {% set hero_dot_state = namespace(index=1) %}
+                    {% if banner_products['headset'] %}
+                    <button class="hero-dot" type="button" data-hero-dot="{{ hero_dot_state.index }}"
+                        aria-label="Destaque {{ hero_dot_state.index + 1 }}" aria-pressed="false"></button>
+                    {% set hero_dot_state.index = hero_dot_state.index + 1 %}
+                    {% endif %}
+                    {% if banner_products['teclado'] %}
+                    <button class="hero-dot" type="button" data-hero-dot="{{ hero_dot_state.index }}"
+                        aria-label="Destaque {{ hero_dot_state.index + 1 }}" aria-pressed="false"></button>
+                    {% endif %}
                 </div>
                 <div class="hero-meta">
-                    <span class="hero-counter"><strong data-hero-current>01</strong> / 03</span>
+                    <span class="hero-counter"><strong data-hero-current>01</strong> / {{ hero_state.count }}</span>
                     <div class="hero-nav">
                         <button class="hero-arrow" type="button" data-hero-prev
                             aria-label="Destaque anterior">←</button>
@@ -351,6 +351,67 @@
             </div>
         </section>
         {% endif %}
+
+        <section class="section-pad setup-section" id="monte-seu-setup" data-reveal>
+            <div class="site-container">
+                <div class="section-heading-row">
+                    <div>
+                        <span class="section-kicker">CURADORIA / 03 PRODUTOS</span>
+                        <h2 class="section-title">Monte seu setup</h2>
+                        <p class="section-description">Três produtos do catálogo, organizados pelo jeito de usar.</p>
+                    </div>
+                    <a class="text-link section-all-link" href="#produtos" data-show-all>
+                        Ver catálogo completo <span aria-hidden="true">→</span>
+                    </a>
+                </div>
+                <div class="setup-grid">
+                    {% for key, context in [
+                        ('controle', 'Para jogar'),
+                        ('headset', 'Para ouvir'),
+                        ('teclado', 'Para digitar')
+                    ] %}
+                    {% set product = banner_products[key] %}
+                    {% if product %}
+                    <article class="setup-card" data-setup-product="{{ product.name }}">
+                        <a class="setup-card-image" href="{{ url_for('products.detail', product_id=product.id) }}"
+                            aria-label="Ver {{ product.name }}">
+                            <img src="{{ url_for('static', filename=product.image) }}" alt="{{ product.name }}" loading="lazy">
+                        </a>
+                        <div class="setup-card-copy">
+                            <div class="setup-card-meta">
+                                <span class="setup-category">{{ product.category }}</span>
+                                <span class="setup-context">{{ context }}</span>
+                            </div>
+                            <h3><a href="{{ url_for('products.detail', product_id=product.id) }}">{{ product.name }}</a></h3>
+                            <p>{{ product.description }}</p>
+                            <div class="setup-card-footer">
+                                <strong class="setup-card-price financial-value">
+                                    R$ {{ "%.2f"|format(product.price|float)|replace(".", ",") }}
+                                </strong>
+                                <form class="product-add-form setup-add-form" method="post"
+                                    action="{{ url_for('cart.add_to_cart', product_id=product.id) }}">
+                                    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                                    <input type="hidden" name="quantity" value="1">
+                                    <input type="hidden" name="next" value="{{ request.full_path }}#monte-seu-setup">
+                                    <button class="setup-add-button" type="submit"
+                                        aria-label="Adicionar {{ product.name }} ao carrinho"
+                                        {% if product.stock <= 0 %}disabled{% endif %}>
+                                        <svg viewBox="0 0 24 24" aria-hidden="true">
+                                            <path d="M3 4h2l2.1 11.1a2 2 0 0 0 2 1.6h8.2a2 2 0 0 0 1.9-1.4L21 8H6" />
+                                            <circle cx="10" cy="20" r="1" />
+                                            <circle cx="18" cy="20" r="1" />
+                                        </svg>
+                                        {% if product.stock > 0 %}Adicionar{% else %}Indisponível{% endif %}
+                                    </button>
+                                </form>
+                            </div>
+                        </div>
+                    </article>
+                    {% endif %}
+                    {% endfor %}
+                </div>
+            </div>
+        </section>
 
         <section class="section-pad categories-section" id="categorias" data-reveal>
             <div class="site-container cat-layout">
@@ -417,6 +478,7 @@
                 </div>
 
                 {% set offer_count = products|selectattr('badge', 'equalto', 'offer')|list|length %}
+                {% set featured_count = products|selectattr('badge', 'equalto', 'featured')|list|length %}
                 {% set in_stock_count = products|selectattr('stock', 'gt', 0)|list|length %}
                 <div class="catalog-layout">
                     <aside class="catalog-sidebar" id="catalogFilterSidebar" aria-label="Filtros do catálogo">
@@ -440,6 +502,10 @@
                                     <span class="catalog-filter-count">({{ category.count }})</span>
                                 </a>
                                 {% endfor %}
+                                <a href="#produtos" data-featured-filter>
+                                    <span>Destaques</span>
+                                    <span class="catalog-filter-count">({{ featured_count }})</span>
+                                </a>
                                 <a href="#produtos" data-offer-filter>
                                     <span>Ofertas</span>
                                     <span class="catalog-filter-count">({{ offer_count }})</span>
@@ -450,7 +516,23 @@
                         <section class="catalog-filter-group" aria-labelledby="catalogPriceTitle">
                             <h4 id="catalogPriceTitle">Preço e disponibilidade</h4>
                             <div class="catalog-filter-controls" id="catalogFilterControls"
-                                data-filter-url="{{ url_for('products.filter_catalog') }}">
+                                data-filter-url="{{ url_for('products.filter_catalog') }}"
+                                data-price-max="{{ price_range_max }}">
+                                <fieldset class="catalog-price-range">
+                                    <legend>Faixa de preço</legend>
+                                    <label class="catalog-range-field" for="catalogMinPriceRange">
+                                        <span class="visually-hidden">Faixa: preço mínimo</span>
+                                        <input id="catalogMinPriceRange" type="range" min="0"
+                                            max="{{ price_range_max }}" step="1" value="0"
+                                            aria-label="Preço mínimo">
+                                    </label>
+                                    <label class="catalog-range-field" for="catalogMaxPriceRange">
+                                        <span class="visually-hidden">Faixa: preço máximo</span>
+                                        <input id="catalogMaxPriceRange" type="range" min="0"
+                                            max="{{ price_range_max }}" step="1" value="{{ price_range_max }}"
+                                            aria-label="Preço máximo">
+                                    </label>
+                                </fieldset>
                                 <label class="catalog-filter-field" for="catalogMinPrice">
                                     <span>Preço mínimo</span>
                                     <input id="catalogMinPrice" type="number" min="0" step="0.01" inputmode="decimal"
@@ -516,8 +598,7 @@
                                     aria-label="Ver detalhes de {{ product.name }}"></a>
                                 <div class="product-media">
                                     {% if product.badge %}
-                                    <span
-                                        class="product-badge{% if product.badge == 'offer' %} product-badge-offer{% endif %}">
+                                    <span class="product-badge{% if product.badge == 'offer' %} product-badge-offer{% endif %}">
                                         {% if product.badge == 'offer' %}Oferta
                                         {% elif product.badge == 'featured' %}Destaque
                                         {% else %}{{ product.badge }}{% endif %}
@@ -532,10 +613,31 @@
                                     <span class="product-category">{{ product.category }}</span>
                                     <h3>{{ product.name }}</h3>
                                     <p>{{ product.description }}</p>
+                                    {% set opinion_summary = product_opinion_summaries.get(product.id) %}
+                                    <div class="product-rating"
+                                        aria-label="{% if opinion_summary %}Média {{ '%.1f'|format(opinion_summary.average)|replace('.', ',') }} de 5, baseada em {{ opinion_summary.count }} opiniões{% else %}Sem avaliações{% endif %}">
+                                        {% if opinion_summary %}
+                                        <span class="product-rating-stars" aria-hidden="true">
+                                            {% for star_index in range(1, 6) %}
+                                            <svg class="product-rating-star{% if star_index <= (opinion_summary.average|round(0, 'common')|int) %} is-filled{% endif %}" viewBox="0 0 24 24">
+                                                <path d="m12 2.8 2.85 5.78 6.38.93-4.62 4.5 1.09 6.35L12 17.36l-5.7 3 1.09-6.35-4.62-4.5 6.38-.93L12 2.8Z" />
+                                            </svg>
+                                            {% endfor %}
+                                        </span>
+                                        <span class="product-rating-average">{{ "%.1f"|format(opinion_summary.average)|replace(".", ",") }}</span>
+                                        <span class="product-rating-count">({{ opinion_summary.count }})</span>
+                                        {% else %}
+                                        <span class="product-rating-empty">Sem avaliações</span>
+                                        {% endif %}
+                                    </div>
                                     <div class="product-card-bottom">
                                         <div class="product-price-wrap">
                                             <div class="product-prices">
-                                                <strong>R$ {{ "%.2f"|format(product.price|float)|replace(".", ",") }}</strong>
+                                                {% if product.badge == 'offer' %}
+                                                <del class="financial-value">R$ {{ "%.2f"|format((product.price|float) / 0.85)|replace(".", ",") }}</del>
+                                                <span class="product-discount financial-value">-15% demonstrativo</span>
+                                                {% endif %}
+                                                <strong class="financial-value">R$ {{ "%.2f"|format(product.price|float)|replace(".", ",") }}</strong>
                                             </div>
                                         </div>
                                     </div>
@@ -576,47 +678,27 @@
             </div>
         </section>
 
-        <section class="trust-section" aria-label="Vantagens da E-Shop" data-reveal>
+        <section class="trust-section" aria-label="Sobre esta demonstração" data-reveal>
             <div class="site-container trust-grid">
                 <div class="trust-item"><span class="trust-icon"><svg viewBox="0 0 24 24">
-                            <path d="M3 7h11v11H3zM14 11h4l3 3v4h-7z" />
-                            <circle cx="7.5" cy="19" r="1.5" />
-                            <circle cx="17.5" cy="19" r="1.5" />
-                        </svg></span><span><strong>Frete grátis</strong><small>Em compras acima de <span class="financial-value">R$ 299</span> para todo o
-                            Brasil.</small></span></div>
+                            <rect x="3" y="4" width="18" height="16" rx="2" />
+                            <path d="M7 9h10M7 13h7" />
+                        </svg></span><span><strong>Catálogo demonstrativo</strong><small>Produtos e valores ilustram a experiência da loja.</small></span></div>
                 <div class="trust-item"><span class="trust-icon"><svg viewBox="0 0 24 24">
                             <path d="M12 3 19 6v5c0 4.5-3 8-7 10-4-2-7-5.5-7-10V6z" />
-                            <path d="m9 12 2 2 4-4" />
-                        </svg></span><span><strong>Garantia de 12 meses</strong><small>Produtos originais com nota
-                            fiscal e suporte do fabricante.</small></span></div>
+                            <path d="M9 9l6 6m0-6-6 6" />
+                        </svg></span><span><strong>Sem cobrança real</strong><small>Nenhum pagamento é processado nesta demonstração.</small></span></div>
                 <div class="trust-item"><span class="trust-icon"><svg viewBox="0 0 24 24">
-                            <rect x="3" y="5" width="18" height="14" rx="2" />
-                            <path d="M3 10h18m-14 5h4" />
-                        </svg></span><span><strong>Até 12x sem juros</strong><small>Parcele no cartão ou pague via Pix
-                            com desconto.</small></span></div>
+                            <path d="M3 12h18M12 3v18" />
+                            <circle cx="12" cy="12" r="9" />
+                        </svg></span><span><strong>Sem entrega real</strong><small>Não há contratação de transportadora ou previsão de entrega.</small></span></div>
                 <div class="trust-item"><span class="trust-icon"><svg viewBox="0 0 24 24">
-                            <path d="M4 13a8 8 0 0 1 16 0v4a2 2 0 0 1-2 2h-2v-6h4M4 13v4a2 2 0 0 0 2 2h2v-6H4" />
-                        </svg></span><span><strong>Suporte especializado</strong><small>Time técnico para ajudar na
-                            escolha do seu setup.</small></span></div>
+                            <path d="M4 5h16v12H8l-4 3z" />
+                            <path d="M8 9h8m-8 4h5" />
+                        </svg></span><span><strong>Opiniões e perguntas</strong><small>Consulte as interações cadastradas em cada produto.</small></span></div>
             </div>
         </section>
 
-        <section class="newsletter-section" id="newsletter" data-reveal>
-            <div class="site-container newsletter-inner">
-                <div class="newsletter-copy">
-                    <span class="newsletter-kicker">OFERTAS EXCLUSIVAS</span>
-                    <h2>Receba lançamentos e cupons antes de todo mundo</h2>
-                    <p>Uma seleção mensal de novidades, quedas de preço e conteúdos para montar o setup ideal. Sem spam,
-                        cancele quando quiser.</p>
-                </div>
-                <form class="newsletter-form" id="newsletterForm">
-                    <label class="visually-hidden" for="newsletterEmail">Seu melhor e-mail</label>
-                    <input id="newsletterEmail" type="email" placeholder="Seu melhor e-mail" required>
-                    <button type="submit">Quero receber <span aria-hidden="true">→</span></button>
-                    <small id="newsletterStatus">A inscrição será habilitada em uma próxima etapa.</small>
-                </form>
-            </div>
-        </section>
     </main>
 
     <footer class="site-footer" id="footer">
@@ -628,7 +710,7 @@
                         </svg></span>
                     <span class="brand-copy"><strong>E-Shop<span>.</span></strong><small>TECNOLOGIA</small></span>
                 </a>
-                <p>Notebooks, monitores, periféricos e acessórios selecionados para quem leva tecnologia a sério.</p>
+                <p>Vitrine e fluxo de compra para demonstração, sem cobrança ou envio de pedidos.</p>
                 <div class="footer-socials" aria-label="Redes sociais">
                     <a href="#footer" aria-label="Instagram">
                         <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
@@ -659,18 +741,14 @@
                 {% endfor %}
             </div>
             <div class="footer-column">
-                <h3>Navegação</h3><a href="{{ url_for('home') }}">Início</a><a href="#produtos" data-show-all>Todos os produtos</a><a
-                    href="#produtos">Ofertas da semana</a><a href="#produtos">Meu carrinho</a><a href="#footer">Minha
-                    conta</a>
+                <h3>Navegação</h3><a href="{{ url_for('home') }}" data-home-top data-footer-home>Início</a><a href="#produtos" data-show-all>Todos os produtos</a><a
+                    href="#produtos" data-featured-filter>Destaques</a><a href="#produtos" data-offer-filter>Ofertas</a><a href="{{ url_for('cart.view_cart') }}">Carrinho demonstrativo</a>
             </div>
             <div class="footer-column footer-support">
-                <h3>Atendimento</h3><a href="mailto:contato@eshop.com.br">contato@eshop.com.br</a><a
-                    href="tel:+551140028922">(11) 4002-8922</a>
-                <p>Seg a sex, das 9h às 18h</p>
+                <h3>Projeto</h3><span>Esta aplicação não processa pagamentos nem organiza entregas.</span>
             </div>
         </div>
-        <div class="site-container footer-bottom"><span>© 2026 E-Shop. Todos os direitos
-                reservados.</span><span>Pagamento seguro com Pix, cartão e boleto</span></div>
+        <div class="site-container footer-bottom"><span>© 2026 E-Shop. Projeto demonstrativo.</span><span>Sem cobrança ou envio real.</span></div>
     </footer>
 
     <div class="site-message" id="siteMessage" role="status" aria-live="polite"></div>

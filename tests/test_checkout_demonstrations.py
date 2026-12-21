@@ -565,13 +565,23 @@ class CheckoutDemonstrationTests(unittest.TestCase):
         self.assertIn(b"checkout-test", cart_page.data)
         self.assertIn(b"checkout@example.com", cart_page.data)
         self.assertNotIn("Adicionar conta".encode(), cart_page.data)
-        for label in ("Compras", "Histórico", "Perguntas", "Opiniões", "Sair"):
+        for label in (
+            "Compras",
+            "Histórico",
+            "Perguntas",
+            "Opiniões",
+            "Trocar conta",
+            "Remover conta",
+            "Sair",
+        ):
             self.assertIn(label.encode(), cart_page.data)
         self.assertNotIn("Em breve".encode(), cart_page.data)
         self.assertIn(b'href="/conta/compras"', cart_page.data)
         self.assertIn(b'href="/conta/historico"', cart_page.data)
         self.assertIn(b'href="/conta/perguntas"', cart_page.data)
         self.assertIn(b'href="/conta/opinioes"', cart_page.data)
+        self.assertIn(b'action="/conta/trocar"', cart_page.data)
+        self.assertIn(b'href="/conta/remover"', cart_page.data)
         self.assertNotIn(b'account-menu-unavailable" aria-disabled="true"', cart_page.data)
 
         for path in ("/", f"/produto/{self.product_id}"):

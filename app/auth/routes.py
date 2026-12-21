@@ -1,3 +1,4 @@
+import secrets
 from urllib.parse import urlsplit
 
 from flask import Blueprint, flash, redirect, render_template, request, session, url_for
@@ -9,6 +10,30 @@ from app.extensions import bcrypt, db
 
 
 auth = Blueprint("auth", __name__)
+
+
+def _end_account_session():
+    saved_cart = session.get("cart")
+    logout_user()
+    session.pop("checkout_address_id", None)
+    session.pop("checkout_coupon_id", None)
+    session.pop("checkout_coupon_feedback", None)
+    session.pop("checkout_shipping_method", None)
+    session.pop("checkout_payment_method", None)
+    if saved_cart is not None:
+        session["cart"] = saved_cart
+
+
+def _removed_account_identity(user_id):
+    while True:
+        token = secrets.token_hex(6)
+        username = f"removed-account-{user_id}-{token}"
+        email = f"removed-account-{user_id}-{token}@example.invalid"
+        existing_user = User.query.filter(
+            db.or_(User.username == username, User.email == email)
+        ).first()
+        if existing_user is None:
+            return username, email
 
 
 def _safe_next_url(target):
@@ -112,17 +137,63 @@ def register():
 @auth.route("/logout", methods=["POST"])
 @login_required
 def logout():
-    # O carrinho é independente da conta e deve continuar disponível após sair.
-    saved_cart = session.get("cart")
-    logout_user()
-    session.pop("checkout_address_id", None)
-    session.pop("checkout_coupon_id", None)
-    session.pop("checkout_coupon_feedback", None)
-    session.pop("checkout_shipping_method", None)
-    session.pop("checkout_payment_method", None)
-    if saved_cart is not None:
-        session["cart"] = saved_cart
+    _end_account_session()
 
     flash("Você saiu da sua conta.", "success")
     # A loja é pública; após sair, o cliente volta para a página inicial.
     return redirect(url_for("home"))
+
+
+@auth.route("/conta/trocar", methods=["POST"])
+@login_required
+def switch_account():
+    _end_account_session()
+    flash("Sessão encerrada. Entre com outra conta para continuar.", "success")
+    return redirect(url_for("auth.login"))
+
+
+@auth.route("/conta/remover", methods=["GET", "POST"])
+@login_required
+def remove_account():
+    from app.checkout.models import UserAddress
+    from app.products.models import ProductAnswer, ProductOpinion, ProductQuestion
+
+    if request.method == "GET":
+        return render_template("auth/account_delete.html")
+
+    confirmation = request.form.get("confirmation", "").strip()
+    password = request.form.get("password", "")
+    if confirmation != "REMOVER":
+        flash("Digite REMOVER para confirmar a exclusão da conta.", "error")
+        return render_template("auth/account_delete.html"), 400
+    if not bcrypt.check_password_hash(current_user.password, password):
+        flash("A senha atual está incorreta.", "error")
+        return render_template("auth/account_delete.html"), 400
+
+    user_id = current_user.id
+    account = db.session.get(User, user_id)
+    UserAddress.query.filter_by(user_id=user_id).delete(synchronize_session=False)
+    for question in ProductQuestion.query.filter_by(user_id=user_id).all():
+        db.session.delete(question)
+    ProductOpinion.query.filter_by(user_id=user_id).delete(synchronize_session=False)
+    ProductAnswer.query.filter_by(admin_user_id=user_id).update(
+        {
+            ProductAnswer.admin_user_id: None,
+            ProductAnswer.admin_username: "Equipe E-Shop",
+        },
+        synchronize_session=False,
+    )
+
+    account.username, account.email = _removed_account_identity(user_id)
+    account.password = bcrypt.generate_password_hash(
+        secrets.token_urlsafe(48)
+    ).decode("utf-8")
+    account.role = "customer"
+
+    db.session.commit()
+    _end_account_session()
+    flash(
+        "A conta foi removida e anonimizada. Seus pedidos demonstrativos e snapshots foram mantidos.",
+        "success",
+    )
+    return redirect(url_for("auth.login"))

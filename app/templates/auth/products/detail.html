@@ -18,7 +18,8 @@
                     document.documentElement.setAttribute('data-theme', 'dark');
                 }
             } catch (error) {
-                document.documentElement.setAttribute('data-theme', 'light');
+                var prefersDark = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
+                document.documentElement.setAttribute('data-theme', prefersDark ? 'dark' : 'light');
             }
         })();
     </script>
@@ -36,7 +37,7 @@
         <div class="site-container announcement-inner">
             <p><span class="announcement-dot"></span> TECNOLOGIA, DESEMPENHO E PRATICIDADE</p>
             <div class="announcement-links">
-                <span>Até 12x sem juros</span>
+                <span>Fluxo demonstrativo, sem cobrança ou entrega real</span>
                 <a href="{{ url_for('home') }}#produtos">Continuar comprando</a>
             </div>
         </div>
@@ -93,7 +94,7 @@
                 {% for category in categories %}
                 <a class="nav-link" href="{{ url_for('home', category=category) }}#produtos">{{ category }}</a>
                 {% endfor %}
-                <a class="nav-link nav-link-offers" href="{{ url_for('home', offers=1) }}#produtos">Ofertas</a>
+                <a class="nav-link nav-link-offers" href="{{ url_for('home', featured=1) }}#produtos">Destaques</a>
             </div>
         </nav>
     </header>
@@ -116,7 +117,7 @@
             {% for category in categories %}
             <a class="nav-close-link" href="{{ url_for('home', category=category) }}#produtos">{{ category }} <span>↗</span></a>
             {% endfor %}
-            <a class="nav-close-link" href="{{ url_for('home', offers=1) }}#produtos">Ofertas <span>↗</span></a>
+            <a class="nav-close-link" href="{{ url_for('home', featured=1) }}#produtos">Destaques <span>↗</span></a>
             {% if current_user.is_authenticated %}
             <form class="mobile-logout-form" method="post" action="{{ url_for('auth.logout') }}">
                 <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
@@ -175,17 +176,37 @@
                     <div class="detail-labels">
                         <span class="detail-category">{{ product.category }}</span>
                         {% if product.badge %}
-                        <span class="detail-badge">{{ product.badge }}</span>
+                        <span class="detail-badge">
+                            {% if product.badge == 'offer' %}Oferta
+                            {% elif product.badge == 'featured' %}Destaque
+                            {% else %}{{ product.badge }}{% endif %}
+                        </span>
                         {% endif %}
                     </div>
 
                     <p class="detail-eyebrow">Conheça os detalhes</p>
                     <h1 class="detail-name" id="productName">{{ product.name }}</h1>
+                    <a class="detail-rating-link" href="#opinioes"
+                        aria-label="{% if opinion_count %}Ver média de {{ opinion_average|round(1)|replace('.', ',') }} de 5 em {{ opinion_count }} opiniões{% else %}Ver opiniões: sem avaliações{% endif %}">
+                        {% if opinion_count %}
+                        <span class="product-rating-stars" aria-hidden="true">
+                            {% for star_index in range(1, 6) %}
+                            <svg class="product-rating-star{% if star_index <= (opinion_average|round(0, 'common')|int) %} is-filled{% endif %}" viewBox="0 0 24 24">
+                                <path d="m12 2.8 2.85 5.78 6.38.93-4.62 4.5 1.09 6.35L12 17.36l-5.7 3 1.09-6.35-4.62-4.5 6.38-.93L12 2.8Z" />
+                            </svg>
+                            {% endfor %}
+                        </span>
+                        <span class="detail-rating-average">{{ "%.1f"|format(opinion_average)|replace(".", ",") }} / 5</span>
+                        <span class="detail-rating-count">({{ opinion_count }} opiniões)</span>
+                        {% else %}
+                        <span class="product-rating-empty">Sem avaliações</span>
+                        {% endif %}
+                    </a>
                     <p class="detail-description">{{ product.description }}</p>
 
                     <div class="detail-price-wrap">
-                        <span class="detail-price-label">Preço</span>
-                        <p class="detail-price">R$ {{ "%.2f"|format(product.price|float)|replace(".", ",") }}</p>
+                        <span class="detail-price-label">Preço demonstrativo</span>
+                        <p class="detail-price financial-value">R$ {{ "%.2f"|format(product.price|float)|replace(".", ",") }}</p>
                     </div>
 
                     <div class="detail-stock" aria-live="polite">
@@ -228,6 +249,11 @@
                     </div>
                 </div>
             </section>
+
+            <nav class="product-feedback-shortcuts" aria-label="Opiniões e perguntas sobre este produto">
+                <a href="#opinioes">Opiniões <span>{{ opinion_count }}</span></a>
+                <a href="#perguntas">Perguntas <span>{{ question_counts.all }}</span></a>
+            </nav>
 
             <section class="product-feedback" id="perguntas" aria-labelledby="questionsTitle">
                 <header class="feedback-heading">
@@ -411,17 +437,16 @@
                 <h3>Navegação</h3>
                 <a href="{{ url_for('home') }}">Início</a>
                 <a href="{{ url_for('home') }}#produtos">Todos os produtos</a>
-                <a href="{{ url_for('home', offers=1) }}#produtos">Ofertas da semana</a>
+                <a href="{{ url_for('home', featured=1) }}#produtos">Destaques do catálogo</a>
             </div>
             <div class="footer-column footer-support">
-                <h3>Atendimento</h3>
-                <a href="mailto:contato@eshop.com.br">contato@eshop.com.br</a>
-                <p>Seg a sex, das 9h às 18h</p>
+                <h3>Projeto demonstrativo</h3>
+                <span>Esta aplicação não processa pagamentos nem organiza entregas.</span>
             </div>
         </div>
         <div class="site-container footer-bottom">
-            <span>© 2026 E-Shop. Todos os direitos reservados.</span>
-            <span>Tecnologia para acompanhar suas ideias.</span>
+            <span>© 2026 E-Shop. Projeto demonstrativo.</span>
+            <span>Sem cobrança ou envio real.</span>
         </div>
     </footer>
 

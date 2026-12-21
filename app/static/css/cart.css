@@ -133,7 +133,7 @@
 .cart-summary-row { display: flex; align-items: center; justify-content: space-between; gap: .8rem; color: var(--eshop-muted); font-size: .8rem; }
 .cart-summary-row strong { color: var(--color-accent-text); font-weight: 700; }
 .cart-summary-total { margin-top: .9rem; padding-top: .9rem; border-top: 1px solid var(--eshop-line); color: var(--eshop-text); font-weight: 750; }
-.cart-summary-total strong { color: var(--color-accent-text); font-family: var(--eshop-heading); font-size: 1.3rem; }
+.cart-summary-total strong { color: var(--eshop-text); font-family: var(--eshop-heading); font-size: 1.3rem; }
 .cart-summary-note { margin: .95rem 0 1rem; color: var(--eshop-muted); font-size: .72rem; line-height: 1.6; }
 .cart-continue-button,
 .cart-empty a {

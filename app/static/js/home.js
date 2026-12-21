@@ -74,6 +74,25 @@ document.addEventListener('DOMContentLoaded', function () {
     document.addEventListener('keydown', function (event) {
         if (event.key === 'Escape') {
             setMobileNav(false);
+            return;
+        }
+
+        if (event.key !== 'Tab' || !mobileNav || mobileNav.getAttribute('aria-hidden') !== 'false') {
+            return;
+        }
+
+        var focusable = mobileNav.querySelectorAll(
+            'a[href], button:not([disabled]), input:not([disabled]), select:not([disabled])'
+        );
+        if (!focusable.length) return;
+        var first = focusable[0];
+        var last = focusable[focusable.length - 1];
+        if (event.shiftKey && document.activeElement === first) {
+            event.preventDefault();
+            last.focus();
+        } else if (!event.shiftKey && document.activeElement === last) {
+            event.preventDefault();
+            first.focus();
         }
     });
 
@@ -85,6 +104,24 @@ document.addEventListener('DOMContentLoaded', function () {
     var currentSlide = 0;
     var slideTimer = null;
     var reducedMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    var homeTopLinks = document.querySelectorAll('[data-home-top], [data-footer-home]');
+
+    homeTopLinks.forEach(function (homeTopLink) {
+        homeTopLink.addEventListener('click', function (event) {
+            if (
+                homeTopLink.origin !== window.location.origin ||
+                homeTopLink.pathname !== window.location.pathname
+            ) {
+                return;
+            }
+
+            event.preventDefault();
+            window.scrollTo({
+                top: 0,
+                behavior: reducedMotion ? 'auto' : 'smooth'
+            });
+        });
+    });
 
     function showSlide(index) {
         if (!slides.length) return;
@@ -196,6 +233,11 @@ document.addEventListener('DOMContentLoaded', function () {
     var filterUrl = filterControls ? filterControls.getAttribute('data-filter-url') : '';
     var minPriceInput = document.getElementById('catalogMinPrice');
     var maxPriceInput = document.getElementById('catalogMaxPrice');
+    var minPriceRange = document.getElementById('catalogMinPriceRange');
+    var maxPriceRange = document.getElementById('catalogMaxPriceRange');
+    var priceRangeMax = filterControls
+        ? Math.max(Number(filterControls.getAttribute('data-price-max')) || 1, 1)
+        : 1;
     var inStockInput = document.getElementById('catalogInStock');
     var sortInput = document.getElementById('catalogSort');
     var activeFilterChips = document.getElementById('activeCatalogFilters');
@@ -205,10 +247,12 @@ document.addEventListener('DOMContentLoaded', function () {
     var mobileFilterDone = document.getElementById('mobileFilterDone');
     var catalogFilterBackdrop = document.getElementById('catalogFilterBackdrop');
     var categoryFilterLinks = Array.prototype.slice.call(document.querySelectorAll('[data-category-filter]'));
+    var featuredFilterLinks = Array.prototype.slice.call(document.querySelectorAll('[data-featured-filter]'));
     var showAllLinks = Array.prototype.slice.call(document.querySelectorAll('[data-show-all]'));
     var offerFilterLinks = Array.prototype.slice.call(document.querySelectorAll('[data-offer-filter]'));
     var activeCategory = '';
     var offersOnly = false;
+    var featuredOnly = false;
     var filterRequestId = 0;
     var filterDebounce = null;
     var isFilterDrawerOpen = false;
@@ -219,6 +263,59 @@ document.addEventListener('DOMContentLoaded', function () {
             .normalize('NFD')
             .replace(/[\u0300-\u036f]/g, '')
             .trim();
+    }
+
+    function updatePriceRangeValueText(range, value, isMinimum) {
+        if (!range) return;
+        var noLimit = isMinimum ? value === 0 : value >= priceRangeMax;
+        range.setAttribute(
+            'aria-valuetext',
+            noLimit
+                ? (isMinimum ? 'Sem preço mínimo' : 'Sem preço máximo')
+                : new Intl.NumberFormat('pt-BR', {
+                    style: 'currency',
+                    currency: 'BRL',
+                    maximumFractionDigits: 0
+                }).format(value)
+        );
+    }
+
+    function syncPriceRangesFromFields() {
+        if (minPriceRange && minPriceInput) {
+            var minimum = Number(minPriceInput.value);
+            var minimumValue = minPriceInput.value && Number.isFinite(minimum)
+                ? Math.max(0, Math.min(Math.floor(minimum), priceRangeMax))
+                : 0;
+            minPriceRange.value = String(minimumValue);
+            updatePriceRangeValueText(minPriceRange, minimumValue, true);
+        }
+        if (maxPriceRange && maxPriceInput) {
+            var maximum = Number(maxPriceInput.value);
+            var maximumValue = maxPriceInput.value && Number.isFinite(maximum)
+                ? Math.max(0, Math.min(Math.ceil(maximum), priceRangeMax))
+                : priceRangeMax;
+            maxPriceRange.value = String(maximumValue);
+            updatePriceRangeValueText(maxPriceRange, maximumValue, false);
+        }
+    }
+
+    function syncPriceFieldsFromRanges(changedRange) {
+        if (!minPriceRange || !maxPriceRange || !minPriceInput || !maxPriceInput) return;
+
+        var minimum = Number(minPriceRange.value);
+        var maximum = Number(maxPriceRange.value);
+        if (changedRange === minPriceRange && minimum > maximum) {
+            maximum = minimum;
+            maxPriceRange.value = String(maximum);
+        } else if (changedRange === maxPriceRange && maximum < minimum) {
+            minimum = maximum;
+            minPriceRange.value = String(minimum);
+        }
+
+        minPriceInput.value = minimum > 0 ? String(minimum) : '';
+        maxPriceInput.value = maximum < priceRangeMax ? String(maximum) : '';
+        updatePriceRangeValueText(minPriceRange, minimum, true);
+        updatePriceRangeValueText(maxPriceRange, maximum, false);
     }
 
     // Permite abrir a vitrine já com busca, categoria ou ofertas selecionadas.
@@ -234,6 +331,7 @@ document.addEventListener('DOMContentLoaded', function () {
     if (sortInput && ['recommended', 'price_asc', 'price_desc', 'name_asc'].indexOf(pageParams.get('sort')) !== -1) {
         sortInput.value = pageParams.get('sort');
     }
+    syncPriceRangesFromFields();
 
     if (requestedCategory && categoryFilterLinks.some(function (link) {
         return normalizeText(link.getAttribute('data-category-filter')) === requestedCategory;
@@ -242,6 +340,7 @@ document.addEventListener('DOMContentLoaded', function () {
     }
 
     offersOnly = pageParams.get('offers') === '1';
+    featuredOnly = pageParams.get('featured') === '1';
 
     function productLabel(count) {
         return count === 1 ? '1 produto' : count + ' produtos';
@@ -274,6 +373,9 @@ document.addEventListener('DOMContentLoaded', function () {
         }
         if (offersOnly) {
             chips.push({ key: 'offers', label: 'Ofertas' });
+        }
+        if (featuredOnly) {
+            chips.push({ key: 'featured', label: 'Destaques' });
         }
         if (minimum || maximum) {
             var priceLabel = minimum && maximum
@@ -324,7 +426,7 @@ document.addEventListener('DOMContentLoaded', function () {
         });
 
         showAllLinks.forEach(function (link) {
-            var selected = !activeCategory && !offersOnly && !term && !hasSpecificFilters;
+            var selected = !activeCategory && !offersOnly && !featuredOnly && !term && !hasSpecificFilters;
             link.classList.toggle('is-active', selected);
             if (selected) {
                 link.setAttribute('aria-current', 'true');
@@ -336,6 +438,15 @@ document.addEventListener('DOMContentLoaded', function () {
         offerFilterLinks.forEach(function (link) {
             link.classList.toggle('is-active', offersOnly);
             if (offersOnly) {
+                link.setAttribute('aria-current', 'true');
+            } else {
+                link.removeAttribute('aria-current');
+            }
+        });
+
+        featuredFilterLinks.forEach(function (link) {
+            link.classList.toggle('is-active', featuredOnly);
+            if (featuredOnly) {
                 link.setAttribute('aria-current', 'true');
             } else {
                 link.removeAttribute('aria-current');
@@ -404,12 +515,13 @@ document.addEventListener('DOMContentLoaded', function () {
 
     function updateCatalogUrl(searchValue, minPrice, maxPrice, inStock, sort) {
         var params = new URLSearchParams(window.location.search);
-        ['search', 'category', 'offers', 'min_price', 'max_price', 'in_stock', 'sort'].forEach(function (key) {
+        ['search', 'category', 'offers', 'featured', 'min_price', 'max_price', 'in_stock', 'sort'].forEach(function (key) {
             params.delete(key);
         });
         if (searchValue) params.set('search', searchValue);
         if (activeCategory) params.set('category', activeCategory);
         if (offersOnly) params.set('offers', '1');
+        if (featuredOnly) params.set('featured', '1');
         if (minPrice) params.set('min_price', minPrice);
         if (maxPrice) params.set('max_price', maxPrice);
         if (inStock) params.set('in_stock', '1');
@@ -440,7 +552,7 @@ document.addEventListener('DOMContentLoaded', function () {
             if (clearFiltersButton) {
                 clearFiltersButton.classList.toggle(
                     'is-hidden',
-                    !(searchTerm || activeCategory || offersOnly || minPrice || maxPrice || inStock || sort !== 'recommended')
+                    !(searchTerm || activeCategory || offersOnly || featuredOnly || minPrice || maxPrice || inStock || sort !== 'recommended')
                 );
             }
             updateFilterLinks(searchTerm);
@@ -452,7 +564,7 @@ document.addEventListener('DOMContentLoaded', function () {
         if (clearFiltersButton) {
             clearFiltersButton.classList.toggle(
                 'is-hidden',
-                !(searchTerm || activeCategory || offersOnly || minPrice || maxPrice || inStock || sort !== 'recommended')
+                !(searchTerm || activeCategory || offersOnly || featuredOnly || minPrice || maxPrice || inStock || sort !== 'recommended')
             );
         }
         if (filterStatus) {
@@ -473,6 +585,7 @@ document.addEventListener('DOMContentLoaded', function () {
         if (searchValue) params.set('search', searchValue);
         if (activeCategory) params.set('category', activeCategory);
         if (offersOnly) params.set('offers', '1');
+        if (featuredOnly) params.set('featured', '1');
         if (minPrice) params.set('min_price', minPrice);
         if (maxPrice) params.set('max_price', maxPrice);
         if (inStock) params.set('in_stock', '1');
@@ -543,10 +656,12 @@ document.addEventListener('DOMContentLoaded', function () {
     function resetProductFilters() {
         activeCategory = '';
         offersOnly = false;
+        featuredOnly = false;
         if (desktopInput) desktopInput.value = '';
         if (mobileInput) mobileInput.value = '';
         if (minPriceInput) minPriceInput.value = '';
         if (maxPriceInput) maxPriceInput.value = '';
+        syncPriceRangesFromFields();
         if (inStockInput) inStockInput.checked = false;
         if (sortInput) sortInput.value = 'recommended';
 
@@ -631,13 +746,32 @@ document.addEventListener('DOMContentLoaded', function () {
         link.addEventListener('click', function () {
             activeCategory = normalizeText(link.getAttribute('data-category-filter'));
             offersOnly = false;
+            featuredOnly = false;
             applyProductFilters();
         });
     });
 
-    [minPriceInput, maxPriceInput, inStockInput, sortInput].forEach(function (input) {
+    [minPriceInput, maxPriceInput].forEach(function (input) {
         if (input) {
-            input.addEventListener(input === minPriceInput || input === maxPriceInput ? 'input' : 'change', function () {
+            input.addEventListener('input', function () {
+                syncPriceRangesFromFields();
+                window.clearTimeout(filterDebounce);
+                filterDebounce = window.setTimeout(applyProductFilters, 120);
+            });
+        }
+    });
+    [minPriceRange, maxPriceRange].forEach(function (range) {
+        if (range) {
+            range.addEventListener('input', function () {
+                syncPriceFieldsFromRanges(range);
+                window.clearTimeout(filterDebounce);
+                filterDebounce = window.setTimeout(applyProductFilters, 120);
+            });
+        }
+    });
+    [inStockInput, sortInput].forEach(function (input) {
+        if (input) {
+            input.addEventListener('change', function () {
                 window.clearTimeout(filterDebounce);
                 filterDebounce = window.setTimeout(applyProductFilters, 120);
             });
@@ -648,6 +782,16 @@ document.addEventListener('DOMContentLoaded', function () {
         link.addEventListener('click', function () {
             activeCategory = '';
             offersOnly = true;
+            featuredOnly = false;
+            applyProductFilters();
+        });
+    });
+
+    featuredFilterLinks.forEach(function (link) {
+        link.addEventListener('click', function () {
+            activeCategory = '';
+            offersOnly = false;
+            featuredOnly = true;
             applyProductFilters();
         });
     });
@@ -677,9 +821,12 @@ document.addEventListener('DOMContentLoaded', function () {
                 activeCategory = '';
             } else if (filter === 'offers') {
                 offersOnly = false;
+            } else if (filter === 'featured') {
+                featuredOnly = false;
             } else if (filter === 'price') {
                 if (minPriceInput) minPriceInput.value = '';
                 if (maxPriceInput) maxPriceInput.value = '';
+                syncPriceRangesFromFields();
             } else if (filter === 'in_stock' && inStockInput) {
                 inStockInput.checked = false;
             } else if (filter === 'sort' && sortInput) {

@@ -50,6 +50,7 @@ def filter_catalog():
             search=request.args.get("search", ""),
             category=request.args.get("category", ""),
             offers_only=request.args.get("offers") == "1",
+            featured_only=request.args.get("featured") == "1",
             in_stock=request.args.get("in_stock") == "1",
             min_price=request.args.get("min_price"),
             max_price=request.args.get("max_price"),

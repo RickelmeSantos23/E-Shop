@@ -30,6 +30,7 @@ def filter_catalog_products(
     search="",
     category="",
     offers_only=False,
+    featured_only=False,
     in_stock=False,
     min_price=None,
     max_price=None,
@@ -57,6 +58,8 @@ def filter_catalog_products(
         if category_text and product_category != category_text:
             continue
         if offers_only and product.badge != "offer":
+            continue
+        if featured_only and product.badge != "featured":
             continue
         if in_stock and product.stock <= 0:
             continue

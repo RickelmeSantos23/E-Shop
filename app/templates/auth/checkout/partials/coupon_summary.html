@@ -1,7 +1,7 @@
 {% if applied_coupon %}
 <div class="checkout-summary-discount">
     <span>Desconto · {{ applied_coupon.code }}</span>
-    <strong>− R$ {{ "%.2f"|format(coupon_discount|float)|replace(".", ",") }}</strong>
+    <strong class="checkout-money">− R$ {{ "%.2f"|format(coupon_discount|float)|replace(".", ",") }}</strong>
 </div>
 {% endif %}
 

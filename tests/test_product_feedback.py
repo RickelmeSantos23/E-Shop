@@ -111,6 +111,8 @@ class ProductFeedbackTests(unittest.TestCase):
         self.assertIn("Perguntas".encode(), detail.data)
         self.assertIn("Opiniões".encode(), detail.data)
         self.assertIn("Ainda não há opiniões para resumir.".encode(), detail.data)
+        self.assertIn(b"Ver opini", detail.data)
+        self.assertIn(b"Sem avalia", detail.data)
 
         empty_questions = self.owner_client.get("/conta/perguntas")
         self.assertIn("Você ainda não fez perguntas".encode(), empty_questions.data)
@@ -324,6 +326,9 @@ class ProductFeedbackTests(unittest.TestCase):
         self.assertIn(b"3,3 / 5", recent.data)
         self.assertIn("Média de 3 opiniões".encode(), recent.data)
         self.assertIn(b"compra verificada", recent.data)
+        self.assertIn(b'class="product-rating-stars" aria-hidden="true"', recent.data)
+        self.assertIn(b'class="detail-rating-average">3,3 / 5</span>', recent.data)
+        self.assertIn("3,3 de 5 em 3 opiniões".encode(), recent.data)
 
         highest = self.client.get(
             f"/produto/{self.product_id}?opinion_sort=rating_high#opinioes"

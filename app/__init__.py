@@ -1,6 +1,8 @@
 import os
+from decimal import ROUND_CEILING
 
 from flask import Flask, render_template
+from sqlalchemy import func
 
 from app.extensions import bcrypt, csrf, db, login_manager
 from config import Config
@@ -65,18 +67,42 @@ def create_app():
     @app.route("/")
     def home():
         products = Product.query.filter_by(active=True).order_by(Product.id.asc()).all()
-
-        first_product = products[0] if products else None
+        product_ids = [product.id for product in products]
+        product_opinion_summaries = {}
+        if product_ids:
+            opinion_rows = (
+                db.session.query(
+                    ProductOpinion.product_id,
+                    func.avg(ProductOpinion.rating),
+                    func.count(ProductOpinion.id),
+                )
+                .filter(ProductOpinion.product_id.in_(product_ids))
+                .group_by(ProductOpinion.product_id)
+                .all()
+            )
+            product_opinion_summaries = {
+                product_id: {"average": float(average), "count": count}
+                for product_id, average, count in opinion_rows
+            }
+        price_range_max = (
+            int(
+                max(product.price for product in products).to_integral_value(
+                    rounding=ROUND_CEILING
+                )
+            )
+            if products
+            else 1
+        )
 
         banner_products = {
             "controle": next(
-                (p for p in products if p.name == "Controle Gamer"), first_product
+                (p for p in products if p.name == "Controle Gamer"), None
             ),
             "headset": next(
-                (p for p in products if p.name == "Headset Gamer"), first_product
+                (p for p in products if p.name == "Headset Gamer"), None
             ),
             "teclado": next(
-                (p for p in products if p.name == "Teclado Mecânico"), first_product
+                (p for p in products if p.name == "Teclado Mecânico"), None
             ),
         }
 
@@ -138,6 +164,8 @@ def create_app():
             products=products,
             banner_products=banner_products,
             categories=categories,
+            product_opinion_summaries=product_opinion_summaries,
+            price_range_max=price_range_max,
         )
 
     return app

@@ -37,6 +37,19 @@
                 <span><strong>Opiniões</strong><small>Suas avaliações</small></span>
             </a>
         </nav>
+        <div class="account-menu-management" aria-label="Gerenciar conta">
+            <form class="account-menu-form" method="post" action="{{ url_for('auth.switch_account') }}">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                <button class="account-menu-action" type="submit">
+                    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2" /><circle cx="9" cy="7" r="4" /><path d="M20 8v6m-3-3h6" /></svg>
+                    <span><strong>Trocar conta</strong><small>Entrar com outro usuário</small></span>
+                </button>
+            </form>
+            <a class="account-menu-action account-menu-danger" href="{{ url_for('auth.remove_account') }}">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6h18m-2 0-.9 14H5.9L5 6m4 0V4h6v2m-5 4v6m4-6v6" /></svg>
+                <span><strong>Remover conta</strong><small>Confirmação e senha necessárias</small></span>
+            </a>
+        </div>
         <form class="account-menu-form" method="post" action="{{ url_for('auth.logout') }}">
             <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
             <button class="account-menu-action account-menu-logout" type="submit">

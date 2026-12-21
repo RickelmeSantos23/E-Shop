@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="pt-BR" data-theme="light">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#312E81">
+    <meta name="description" content="Confirme a remoção da sua conta demonstrativa E-Shop.">
+    <title>Remover conta | E-Shop</title>
+    <script>
+        (function () {
+            try {
+                var savedTheme = localStorage.getItem('eshop-theme');
+                if (savedTheme === 'dark' || savedTheme === 'light') {
+                    document.documentElement.setAttribute('data-theme', savedTheme);
+                } else if (window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches) {
+                    document.documentElement.setAttribute('data-theme', 'dark');
+                }
+            } catch (error) {
+                document.documentElement.setAttribute('data-theme', 'light');
+            }
+        })();
+    </script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Sora:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/home.css') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/auth.css') }}">
+</head>
+<body class="auth-page">
+    <header class="auth-topbar">
+        <a class="brand" href="{{ url_for('home') }}" aria-label="E-Shop, voltar à loja">
+            <span class="brand-symbol" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M13.2 2.8 5.5 13h5.4l-.2 8.2L18.5 11h-5.4l.1-8.2Z" /></svg></span>
+            <span class="brand-copy"><strong>E-Shop<span>.</span></strong><small>TECNOLOGIA</small></span>
+        </a>
+        <button class="theme-toggle" id="themeToggle" type="button" aria-label="Alternar tema claro e escuro" title="Alternar tema">
+            <svg class="sun-icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4" /><path d="M12 2v2m0 16v2M4.93 4.93l1.42 1.42m11.3 11.3 1.42 1.42M2 12h2m16 0h2M4.93 19.07l1.42-1.42m11.3-11.3 1.42-1.42" /></svg>
+            <svg class="moon-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20.5 15.5A8.5 8.5 0 0 1 8.5 3.5 8.5 8.5 0 1 0 20.5 15.5Z" /></svg>
+        </button>
+    </header>
+
+    <main class="auth-layout">
+        <section class="auth-showcase" aria-labelledby="deleteAccountInfo">
+            <span class="auth-kicker">GERENCIAMENTO DA CONTA</span>
+            <h1 id="deleteAccountInfo">Remoção irreversível</h1>
+            <p>A conta será anonimizada, os endereços salvos e as perguntas/opiniões serão removidos, e sua sessão será encerrada.</p>
+            <div class="auth-benefits">
+                <div><span class="auth-benefit-icon" aria-hidden="true">!</span><span>Pedidos demonstrativos e itens não serão apagados.</span></div>
+                <div><span class="auth-benefit-icon" aria-hidden="true">!</span><span>Os snapshots de entrega e contato permanecerão exatamente como registrados.</span></div>
+                <div><span class="auth-benefit-icon" aria-hidden="true">!</span><span>Não há cobrança real nesta demonstração.</span></div>
+            </div>
+            <span class="auth-showcase-caption">E-SHOP · CONTA</span>
+        </section>
+
+        <section class="auth-card" aria-labelledby="deleteAccountTitle">
+            <div class="auth-card-heading">
+                <span class="auth-card-symbol" aria-hidden="true">
+                    <svg viewBox="0 0 24 24"><path d="M3 6h18m-2 0-.9 14H5.9L5 6m4 0V4h6v2m-5 6v4m4-4v4" /></svg>
+                </span>
+                <span class="auth-kicker">CONFIRMAÇÃO NECESSÁRIA</span>
+                <h2 id="deleteAccountTitle">Remover minha conta</h2>
+                <p>Confirme sua senha e digite <strong>REMOVER</strong> para continuar.</p>
+            </div>
+
+            {% with messages = get_flashed_messages(with_categories=true) %}
+                {% if messages %}
+                    <div class="auth-messages" role="alert" aria-live="assertive">
+                        {% for category, message in messages %}
+                            <p class="auth-message auth-message-{{ category }}">{{ message }}</p>
+                        {% endfor %}
+                    </div>
+                {% endif %}
+            {% endwith %}
+
+            <form class="auth-form" method="POST">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                <div class="auth-field">
+                    <label class="auth-label" for="deletePassword">Senha atual</label>
+                    <input class="auth-input" id="deletePassword" name="password" type="password"
+                        autocomplete="current-password" required>
+                </div>
+                <div class="auth-field">
+                    <label class="auth-label" for="deleteConfirmation">Digite REMOVER</label>
+                    <input class="auth-input" id="deleteConfirmation" name="confirmation" type="text"
+                        autocomplete="off" spellcheck="false" required>
+                </div>
+                <button class="auth-submit auth-submit-danger" type="submit">Remover conta definitivamente</button>
+            </form>
+            <a class="auth-back-home" href="{{ url_for('home') }}">Cancelar e voltar à loja</a>
+        </section>
+    </main>
+
+    <footer class="auth-footer"><span>© 2026 E-Shop. Projeto demonstrativo.</span><span>Sem cobrança ou envio real.</span></footer>
+    <script src="{{ url_for('static', filename='js/home.js') }}" defer></script>
+</body>
+</html>
