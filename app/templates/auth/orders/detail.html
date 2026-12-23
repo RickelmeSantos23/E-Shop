@@ -57,7 +57,26 @@
                 <a class="order-secondary-link" href="{{ url_for('orders.history') }}">Histórico</a>
             </div>
 
-            <article class="order-card order-receipt">
+            <section class="order-confirmation-banner" aria-labelledby="orderConfirmTitle">
+                <span class="order-confirm-seal" aria-hidden="true">
+                    <svg viewBox="0 0 24 24"><path d="m5 12 4 4L19 6" /></svg>
+                </span>
+                <div class="order-confirm-copy">
+                    <span class="order-confirm-kicker">CONFIRMAÇÃO DEMONSTRATIVA</span>
+                    <h2 id="orderConfirmTitle">Pedido demonstrativo registrado</h2>
+                    <p>Nenhuma cobrança, envio ou entrega real foi realizada.</p>
+                </div>
+                <div class="order-confirm-summary">
+                    <span>Pedido #{{ order.id }}</span>
+                    <strong>R$ {{ "%.2f"|format(order.total)|replace(".", ",") }}</strong>
+                </div>
+            </section>
+
+            <div class="order-receipt-slot">
+                <div class="order-receipt-slot-bar" aria-hidden="true">
+                    <span></span>
+                </div>
+                <article class="order-card order-receipt">
                 <header class="order-card-header">
                     <div>
                         <span class="order-kicker">PEDIDO DEMONSTRATIVO</span>
@@ -101,6 +120,67 @@
                     </div>
                 </section>
 
+                <section class="order-receipt-section order-tracking" aria-labelledby="receiptTrackingTitle">
+                    <div class="order-tracking-header">
+                        <div>
+                            <h2 id="receiptTrackingTitle">Acompanhamento de entrega (simulação)</h2>
+                            <p class="order-tracking-note">
+                                Acompanhamento ilustrativo: não há código de rastreio, transportadora, envio ou entrega real.
+                            </p>
+                        </div>
+                        <span class="order-tracking-badge" role="note">Simulação demonstrativa</span>
+                    </div>
+
+                    <ol class="tracking-timeline" aria-label="Etapas ilustrativas de entrega">
+                        <li class="tracking-step is-complete">
+                            <span class="tracking-marker" aria-hidden="true">
+                                <svg viewBox="0 0 24 24"><path d="m5 12 4 4L19 6" /></svg>
+                            </span>
+                            <div class="tracking-copy">
+                                <span class="tracking-state">Concluída <span class="visually-hidden">(simulação)</span></span>
+                                <strong>Pedido confirmado</strong>
+                                <small>Registro demonstrativo criado em {{ order.created_at.strftime("%d/%m/%Y às %H:%M") }} UTC.</small>
+                            </div>
+                        </li>
+
+                        <li class="tracking-step is-current" aria-current="step">
+                            <span class="tracking-marker" aria-hidden="true">2</span>
+                            <div class="tracking-copy">
+                                <span class="tracking-state">Etapa atual <span class="visually-hidden">(simulação)</span></span>
+                                <strong>Separado / enviado</strong>
+                                <small>Etapa ilustrativa de preparação e postagem do pedido.</small>
+                            </div>
+                        </li>
+
+                        <li class="tracking-step is-pending">
+                            <span class="tracking-marker" aria-hidden="true">3</span>
+                            <div class="tracking-copy">
+                                <span class="tracking-state">Pendente <span class="visually-hidden">(próxima etapa ilustrativa)</span></span>
+                                <strong>Em trânsito</strong>
+                                <small>Transporte ilustrativo entre centros de distribuição.</small>
+                            </div>
+                        </li>
+
+                        <li class="tracking-step is-pending">
+                            <span class="tracking-marker" aria-hidden="true">4</span>
+                            <div class="tracking-copy">
+                                <span class="tracking-state">Pendente <span class="visually-hidden">(próxima etapa ilustrativa)</span></span>
+                                <strong>Saiu para entrega</strong>
+                                <small>Rota final ilustrativa até o endereço registrado.</small>
+                            </div>
+                        </li>
+
+                        <li class="tracking-step is-pending">
+                            <span class="tracking-marker" aria-hidden="true">5</span>
+                            <div class="tracking-copy">
+                                <span class="tracking-state">Pendente <span class="visually-hidden">(próxima etapa ilustrativa)</span></span>
+                                <strong>Entregue</strong>
+                                <small>Conclusão ilustrativa do recebimento.</small>
+                            </div>
+                        </li>
+                    </ol>
+                </section>
+
                 <section class="order-receipt-section" aria-labelledby="receiptAddressTitle">
                     <h2 id="receiptAddressTitle">Endereço registrado no pedido</h2>
                     <div class="order-details-grid">
@@ -132,29 +212,19 @@
                 <p class="order-disclaimer">
                     Este comprovante é exclusivamente demonstrativo. Não houve cobrança, contratação de transportadora ou baixa de estoque.
                 </p>
-            </article>
+
+                <div class="order-receipt-footer-actions">
+                    <a class="order-secondary-link order-finish-secondary" href="{{ url_for('orders.purchases') }}">Voltar para compras</a>
+                    <a class="order-finish-button" href="{{ url_for('home') }}">Concluir</a>
+                </div>
+                </article>
+            </div>
         </div>
     </main>
 
     <footer class="checkout-footer">
         <div class="site-container"><span>© 2026 E-Shop. Todos os direitos reservados.</span><span>Pedidos exclusivamente demonstrativos.</span></div>
     </footer>
-    <script>
-        (function () {
-            var toggle = document.getElementById("themeToggle");
-            if (!toggle) {
-                return;
-            }
-            toggle.addEventListener("click", function () {
-                var nextTheme = document.documentElement.getAttribute("data-theme") === "dark" ? "light" : "dark";
-                document.documentElement.setAttribute("data-theme", nextTheme);
-                try {
-                    localStorage.setItem("eshop-theme", nextTheme);
-                } catch (error) {
-                    // The current page still changes theme when storage is unavailable.
-                }
-            });
-        })();
-    </script>
+    <script src="{{ url_for('static', filename='js/theme-toggle.js') }}" defer></script>
 </body>
 </html>

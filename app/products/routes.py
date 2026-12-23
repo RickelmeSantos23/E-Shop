@@ -1,4 +1,4 @@
-from flask import Blueprint, abort, flash, jsonify, redirect, render_template, request, url_for
+from flask import Blueprint, abort, flash, jsonify, redirect, render_template, request, session, url_for
 from flask_login import current_user, login_required
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import selectinload
@@ -8,6 +8,11 @@ from app.orders.models import Order, OrderItem
 from app.products.forms import AnswerForm, OpinionForm, QuestionForm
 from app.products.models import Product, ProductAnswer, ProductOpinion, ProductQuestion
 from app.products.services import filter_catalog_products
+from app.products.variants import (
+    get_default_product_color,
+    get_product_colors,
+    resolve_product_color,
+)
 
 
 products_bp = Blueprint("products", __name__)
@@ -150,9 +155,23 @@ def detail(product_id):
             user_id=current_user.id,
         ).first()
 
+    color_options = get_product_colors(product)
+    cart_colors = session.get("cart_colors")
+    saved_color_slug = (
+        cart_colors.get(str(product.id))
+        if isinstance(cart_colors, dict)
+        else None
+    )
+    selected_color = (
+        resolve_product_color(product, saved_color_slug)
+        or get_default_product_color(product)
+    )
+
     return render_template(
         "auth/products/detail.html",
         product=product,
+        color_options=color_options,
+        selected_color=selected_color,
         receipt_order_id=receipt_order_id,
         categories=categories,
         questions=questions,

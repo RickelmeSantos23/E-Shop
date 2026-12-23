@@ -9,6 +9,12 @@
             <div class="cart-item-main">
                 <span class="cart-item-category">{{ item.product.category }}</span>
                 <h2><a href="{{ url_for('products.detail', product_id=item.product.id) }}">{{ item.product.name }}</a></h2>
+                {% if item.color %}
+                <p class="cart-item-color">
+                    <span class="cart-color-dot cart-color-dot--{{ item.color.slug }}" aria-hidden="true"></span>
+                    <span>Cor: <strong>{{ item.color.label }}</strong></span>
+                </p>
+                {% endif %}
                 <p class="cart-item-unit-price"><span class="cart-money">R$ {{ "%.2f"|format(item.product.price|float)|replace(".", ",") }}</span> cada</p>
 
                 <div class="cart-item-controls">
@@ -45,7 +51,7 @@
                         <span class="cart-summary-product-quantity">{{ item.quantity }}x</span>
                         {% endif %}
                     </div>
-                    <small><span class="cart-money">R$ {{ "%.2f"|format(item.product.price|float)|replace(".", ",") }}</span> cada</small>
+                    <small><span class="cart-money">R$ {{ "%.2f"|format(item.product.price|float)|replace(".", ",") }}</span> cada{% if item.color %} · {{ item.color.label }}{% endif %}</small>
                 </div>
                 <strong>R$ {{ "%.2f"|format(item.subtotal|float)|replace(".", ",") }}</strong>
             </div>

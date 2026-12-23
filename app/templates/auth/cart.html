@@ -34,9 +34,9 @@
 <body>
     <div class="announcement-bar">
         <div class="site-container announcement-inner">
-            <p><span class="announcement-dot"></span> TECNOLOGIA, DESEMPENHO E PRATICIDADE</p>
+            <p><span class="announcement-dot"></span> Loja demonstrativa: sem pagamentos ou entregas reais</p>
             <div class="announcement-links">
-                <span>Até 12x sem juros</span>
+                <span>Carrinho demonstrativo, sem cobrança ou envio real</span>
                 <a href="{{ url_for('home') }}#produtos">Continuar comprando</a>
             </div>
         </div>
@@ -152,11 +152,12 @@
 
     <footer class="site-footer cart-footer" id="footer">
         <div class="site-container footer-bottom">
-            <span>© 2026 E-Shop. Todos os direitos reservados.</span>
-            <span>Tecnologia para acompanhar suas ideias.</span>
+            <span>© 2026 E-Shop. Projeto demonstrativo.</span>
+            <span>Sem cobrança ou envio real.</span>
         </div>
     </footer>
 
+    <script src="{{ url_for('static', filename='js/theme-toggle.js') }}"></script>
     <script src="{{ url_for('static', filename='js/home.js') }}"></script>
     <script src="{{ url_for('static', filename='js/checkout-coupons.js') }}" defer></script>
     <script src="{{ url_for('static', filename='js/cart.js') }}" defer></script>

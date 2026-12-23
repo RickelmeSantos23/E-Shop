@@ -480,6 +480,26 @@
                 {% set offer_count = products|selectattr('badge', 'equalto', 'offer')|list|length %}
                 {% set featured_count = products|selectattr('badge', 'equalto', 'featured')|list|length %}
                 {% set in_stock_count = products|selectattr('stock', 'gt', 0)|list|length %}
+                {% if offer_count > 0 %}
+                <aside class="promo-strip" aria-label="Ofertas demonstrativas do catálogo">
+                    <div class="promo-strip-copy">
+                        <span class="promo-strip-badge">
+                            <span class="promo-strip-dot" aria-hidden="true"></span>
+                            {{ offer_count }} {% if offer_count == 1 %}oferta demonstrativa{% else %}ofertas demonstrativas{% endif %}
+                        </span>
+                        <p>
+                            Itens selecionados com <strong>-15% demonstrativo</strong>.
+                            Sem contagem regressiva artificial, cobrança ou envio real.
+                        </p>
+                    </div>
+                    <a class="promo-strip-cta" href="#produtos" data-offer-filter>
+                        <span>Ver ofertas</span>
+                        <svg viewBox="0 0 24 24" aria-hidden="true">
+                            <path d="M5 12h14m-6-6 6 6-6 6" />
+                        </svg>
+                    </a>
+                </aside>
+                {% endif %}
                 <div class="catalog-layout">
                     <aside class="catalog-sidebar" id="catalogFilterSidebar" aria-label="Filtros do catálogo">
                         <div class="catalog-sidebar-heading">
@@ -493,20 +513,36 @@
                         </div>
 
                         <section class="catalog-filter-group" aria-labelledby="catalogCategoryTitle">
-                            <h4 id="catalogCategoryTitle">Categorias</h4>
-                            <nav class="catalog-category-filters" aria-label="Filtrar por categoria">
+                            <h4 class="catalog-filter-group-title" id="catalogCategoryTitle">
+                                <button class="catalog-filter-accordion-toggle" type="button"
+                                    aria-expanded="true" aria-controls="catalogCategoryPanel">
+                                    <span>Categorias</span>
+                                    <svg class="catalog-accordion-chevron" viewBox="0 0 24 24" aria-hidden="true">
+                                        <path d="m6 9 6 6 6-6" />
+                                    </svg>
+                                </button>
+                            </h4>
+                            <nav class="catalog-category-filters" id="catalogCategoryPanel" aria-label="Filtrar por categoria">
                                 {% for category in categories %}
                                 <a href="#produtos" data-category-filter="{{ category.name|lower }}"
-                                    data-category-name="{{ category.name }}">
+                                    data-category-name="{{ category.name }}"
+                                    data-category-description="{{ category.description }}"
+                                    data-category-count="{{ category.count }}">
                                     <span>{{ category.name }}</span>
                                     <span class="catalog-filter-count">({{ category.count }})</span>
                                 </a>
                                 {% endfor %}
-                                <a href="#produtos" data-featured-filter>
+                                <a href="#produtos" data-featured-filter
+                                    data-category-name="Destaques"
+                                    data-category-description="Produtos em evidência na vitrine demonstrativa."
+                                    data-category-count="{{ featured_count }}">
                                     <span>Destaques</span>
                                     <span class="catalog-filter-count">({{ featured_count }})</span>
                                 </a>
-                                <a href="#produtos" data-offer-filter>
+                                <a href="#produtos" data-offer-filter
+                                    data-category-name="Ofertas"
+                                    data-category-description="Itens com desconto demonstrativo aplicado."
+                                    data-category-count="{{ offer_count }}">
                                     <span>Ofertas</span>
                                     <span class="catalog-filter-count">({{ offer_count }})</span>
                                 </a>
@@ -514,7 +550,15 @@
                         </section>
 
                         <section class="catalog-filter-group" aria-labelledby="catalogPriceTitle">
-                            <h4 id="catalogPriceTitle">Preço e disponibilidade</h4>
+                            <h4 class="catalog-filter-group-title" id="catalogPriceTitle">
+                                <button class="catalog-filter-accordion-toggle" type="button"
+                                    aria-expanded="true" aria-controls="catalogFilterControls">
+                                    <span>Preço e disponibilidade</span>
+                                    <svg class="catalog-accordion-chevron" viewBox="0 0 24 24" aria-hidden="true">
+                                        <path d="m6 9 6 6 6-6" />
+                                    </svg>
+                                </button>
+                            </h4>
                             <div class="catalog-filter-controls" id="catalogFilterControls"
                                 data-filter-url="{{ url_for('products.filter_catalog') }}"
                                 data-price-max="{{ price_range_max }}">
@@ -580,11 +624,22 @@
                         </div>
 
                         <div class="catalog-filter-bar">
-                            <p id="catalogFilterStatus" aria-live="polite">Exibindo {{ products|length }} produto{% if products|length != 1 %}s{% endif %}</p>
+                            <div class="catalog-filter-bar-left">
+                                <button class="catalog-desktop-toggle" id="desktopFilterToggle" type="button"
+                                    aria-controls="catalogFilterSidebar" aria-expanded="true">
+                                    <svg viewBox="0 0 24 24" aria-hidden="true">
+                                        <path d="M4 6h16M7 12h10m-7 6h4" />
+                                    </svg>
+                                    <span>Recolher filtros</span>
+                                </button>
+                                <p id="catalogFilterStatus" aria-live="polite">Exibindo {{ products|length }} produto{% if products|length != 1 %}s{% endif %}</p>
+                            </div>
                             <button class="filter-clear is-hidden" id="clearProductFilters" type="button">Limpar filtros</button>
                         </div>
                         <div class="active-filter-chips" id="activeCatalogFilters"
                             role="group" aria-label="Filtros aplicados" hidden></div>
+
+                        <div class="catalog-skeleton-grid" id="catalogSkeletonGrid" aria-hidden="true" hidden></div>
 
                         <div class="product-grid" id="productGrid">
                             {% for product in products %}
@@ -630,6 +685,11 @@
                                         <span class="product-rating-empty">Sem avaliações</span>
                                         {% endif %}
                                     </div>
+                                    <nav class="product-feedback-links" aria-label="Opiniões e perguntas de {{ product.name }}">
+                                        <a href="{{ url_for('products.detail', product_id=product.id) }}#opinioes">Opiniões</a>
+                                        <span aria-hidden="true">·</span>
+                                        <a href="{{ url_for('products.detail', product_id=product.id) }}#perguntas">Perguntas</a>
+                                    </nav>
                                     <div class="product-card-bottom">
                                         <div class="product-price-wrap">
                                             <div class="product-prices">
@@ -752,6 +812,7 @@
     </footer>
 
     <div class="site-message" id="siteMessage" role="status" aria-live="polite"></div>
+    <script src="{{ url_for('static', filename='js/theme-toggle.js') }}" defer></script>
     <script src="{{ url_for('static', filename='js/home.js') }}" defer></script>
 </body>
 

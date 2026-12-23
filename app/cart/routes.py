@@ -10,6 +10,7 @@ from app.checkout.services import (
     get_demo_coupons,
 )
 from app.products.models import Product
+from app.products.variants import resolve_product_color
 
 
 cart_bp = Blueprint("cart", __name__)
@@ -33,6 +34,27 @@ def _read_cart():
             cart[str(product_id)] = quantity
 
     return cart
+
+
+def _read_cart_colors():
+    """Return a clean dictionary mapping product IDs to submitted color slugs."""
+    stored_colors = session.get("cart_colors", {})
+    if not isinstance(stored_colors, dict):
+        return {}
+
+    colors = {}
+    for product_id, color_slug in stored_colors.items():
+        if not isinstance(color_slug, str):
+            continue
+        try:
+            parsed_id = int(product_id)
+        except (TypeError, ValueError):
+            continue
+        normalized_slug = color_slug.strip().lower()
+        if parsed_id > 0 and normalized_slug:
+            colors[str(parsed_id)] = normalized_slug
+
+    return colors
 
 
 def get_cart_count():
@@ -79,6 +101,7 @@ def _add_to_cart_response(message, category):
 
 def _build_cart_items():
     cart = _read_cart()
+    cart_colors = _read_cart_colors()
     product_ids = [int(product_id) for product_id in cart]
 
     products = Product.query.filter(
@@ -89,6 +112,7 @@ def _build_cart_items():
 
     items = []
     clean_cart = {}
+    clean_colors = {}
     removed_item = False
     subtotal = Decimal("0.00")
 
@@ -103,6 +127,9 @@ def _build_cart_items():
             removed_item = True
 
         clean_cart[product_id] = available_quantity
+        color_option = resolve_product_color(product, cart_colors.get(product_id))
+        if color_option:
+            clean_colors[product_id] = color_option["slug"]
         item_subtotal = product.price * available_quantity
         subtotal += item_subtotal
 
@@ -110,10 +137,16 @@ def _build_cart_items():
             "product": product,
             "quantity": available_quantity,
             "subtotal": item_subtotal,
+            "color": color_option,
         })
 
     if clean_cart != cart:
         session["cart"] = clean_cart
+    if clean_colors != cart_colors:
+        if clean_colors:
+            session["cart_colors"] = clean_colors
+        else:
+            session.pop("cart_colors", None)
 
     if removed_item:
         flash("O carrinho foi atualizado porque um produto ficou indisponível ou teve o estoque alterado.", "warning")
@@ -242,6 +275,14 @@ def add_to_cart(product_id):
     cart[product_key] = current_quantity + quantity_to_add
     session["cart"] = cart
 
+    raw_color = request.form.get("color")
+    if raw_color is not None and raw_color.strip():
+        resolved_color = resolve_product_color(product, raw_color)
+        if resolved_color:
+            cart_colors = _read_cart_colors()
+            cart_colors[product_key] = resolved_color["slug"]
+            session["cart_colors"] = cart_colors
+
     if quantity_to_add < requested_quantity:
         message = f"Adicionamos {quantity_to_add} unidade(s) de {product.name}, conforme o estoque disponível."
         category = "warning"
@@ -323,9 +364,17 @@ def update_quantity(product_id):
 
 @cart_bp.route("/carrinho/remover/<int:product_id>", methods=["POST"])
 def remove_item(product_id):
+    product_key = str(product_id)
     cart = _read_cart()
-    cart.pop(str(product_id), None)
+    cart.pop(product_key, None)
     session["cart"] = cart
+    cart_colors = _read_cart_colors()
+    if product_key in cart_colors:
+        cart_colors.pop(product_key, None)
+        if cart_colors:
+            session["cart_colors"] = cart_colors
+        else:
+            session.pop("cart_colors", None)
     flash("Produto removido do carrinho.", "success")
     return redirect(url_for("cart.view_cart"))
 
@@ -333,6 +382,7 @@ def remove_item(product_id):
 @cart_bp.route("/carrinho/limpar", methods=["POST"])
 def clear_cart():
     session["cart"] = {}
+    session.pop("cart_colors", None)
     session.pop("checkout_coupon_id", None)
     session.pop("checkout_coupon_feedback", None)
     session.pop("checkout_shipping_method", None)

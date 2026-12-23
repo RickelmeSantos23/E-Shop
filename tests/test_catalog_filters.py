@@ -359,3 +359,48 @@ class CatalogFilterTests(unittest.TestCase):
         self.assertEqual(html.count('data-hero-dot="'), 1)
         self.assertIn("01</strong> / 1", html)
         self.assertIn('src="/static/images/produtos/controle_xbox.png"', html)
+
+    def test_home_renders_collapsible_filter_controls(self):
+        response = self.client.get("/")
+        html = response.get_data(as_text=True)
+
+        self.assertEqual(response.status_code, 200)
+        self.assertIn('id="desktopFilterToggle"', html)
+        self.assertIn('aria-controls="catalogFilterSidebar"', html)
+        self.assertIn('aria-controls="catalogCategoryPanel"', html)
+        self.assertIn('aria-controls="catalogFilterControls"', html)
+
+    def test_home_renders_catalog_skeleton_container(self):
+        response = self.client.get("/")
+        html = response.get_data(as_text=True)
+
+        self.assertEqual(response.status_code, 200)
+        self.assertIn(
+            '<div class="catalog-skeleton-grid" id="catalogSkeletonGrid" aria-hidden="true" hidden></div>',
+            html,
+        )
+        self.assertIn('id="productGrid"', html)
+
+    def test_home_renders_demo_promo_strip_when_offers_exist(self):
+        response = self.client.get("/")
+        html = response.get_data(as_text=True)
+
+        self.assertEqual(response.status_code, 200)
+        self.assertIn('class="promo-strip"', html)
+        self.assertIn('class="promo-strip-cta" href="#produtos" data-offer-filter', html)
+        self.assertIn("Sem contagem regressiva artificial, cobrança ou envio real.", html)
+
+    def test_cart_demo_notice_and_home_feedback_links(self):
+        home_response = self.client.get("/")
+        home_html = home_response.get_data(as_text=True)
+        self.assertEqual(home_response.status_code, 200)
+        self.assertIn("#opinioes", home_html)
+        self.assertIn("#perguntas", home_html)
+        self.assertIn('class="product-feedback-links"', home_html)
+
+        cart_response = self.client.get("/carrinho")
+        cart_html = cart_response.get_data(as_text=True)
+        self.assertEqual(cart_response.status_code, 200)
+        self.assertNotIn("sem juros", cart_html)
+        self.assertIn("Loja demonstrativa: sem pagamentos ou entregas reais", cart_html)
+        self.assertIn("Carrinho demonstrativo, sem cobrança ou envio real", cart_html)

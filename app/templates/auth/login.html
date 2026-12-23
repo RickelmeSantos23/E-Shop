@@ -38,25 +38,52 @@
         </button>
     </header>
 
-    <main class="auth-layout">
-        <section class="auth-showcase" aria-labelledby="authWelcome">
-            <span class="auth-kicker">BEM-VINDO À E-SHOP</span>
-            <h1 id="authWelcome">Tecnologia para acompanhar suas ideias.</h1>
-            <p>Entre para acompanhar sua conta e continuar sua experiência na loja.</p>
-            <div class="auth-benefits">
-                <div><span class="auth-benefit-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="m5 12 4 4L19 6" /></svg></span><span>Seus dados em um só lugar</span></div>
-                <div><span class="auth-benefit-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="m5 12 4 4L19 6" /></svg></span><span>Acesso ao seu catálogo</span></div>
-                <div><span class="auth-benefit-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="m5 12 4 4L19 6" /></svg></span><span>Uma experiência simples e segura</span></div>
+    <main class="auth-layout auth-layout-login">
+        <section class="auth-showcase auth-showcase-login" aria-labelledby="authWelcome">
+            <div class="auth-tech-grid" aria-hidden="true">
+                <span class="auth-tech-block auth-tech-block-a"></span>
+                <span class="auth-tech-block auth-tech-block-b"></span>
+                <span class="auth-tech-block auth-tech-block-c"></span>
+                <span class="auth-tech-line"></span>
             </div>
-            <span class="auth-showcase-caption">E-SHOP · TECNOLOGIA</span>
+
+            <div class="auth-showcase-content">
+                <span class="auth-demo-pill" role="note">
+                    <span class="auth-demo-dot" aria-hidden="true"></span>
+                    Ambiente demonstrativo
+                </span>
+                <span class="auth-kicker">BEM-VINDO À E-SHOP</span>
+                <h1 id="authWelcome">Tecnologia para acompanhar suas ideias.</h1>
+                <p>Entre para acessar sua conta, revisar pedidos simulados e continuar explorando o catálogo.</p>
+
+                <div class="auth-benefits">
+                    <div>
+                        <span class="auth-benefit-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="m5 12 4 4L19 6" /></svg></span>
+                        <span>Seus dados e histórico em um só lugar</span>
+                    </div>
+                    <div>
+                        <span class="auth-benefit-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="m5 12 4 4L19 6" /></svg></span>
+                        <span>Carrinho preservado durante o login</span>
+                    </div>
+                    <div>
+                        <span class="auth-benefit-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="m5 12 4 4L19 6" /></svg></span>
+                        <span>Experiência limpa nos modos claro e escuro</span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="auth-showcase-footer">
+                <span class="auth-showcase-meta">Sem cobrança real nem envio/entrega real.</span>
+                <span class="auth-showcase-caption">E-SHOP · TECNOLOGIA</span>
+            </div>
         </section>
 
-        <section class="auth-card" aria-labelledby="loginTitle">
+        <section class="auth-card auth-card-login" aria-labelledby="loginTitle">
             <div class="auth-card-heading">
                 <span class="auth-card-symbol" aria-hidden="true">
                     <svg viewBox="0 0 24 24"><path d="M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8Zm-7 8c.7-3.7 3-5.5 7-5.5s6.3 1.8 7 5.5" /></svg>
                 </span>
-                <span class="auth-kicker">SUA CONTA</span>
+                <span class="auth-kicker auth-kicker-card">SUA CONTA</span>
                 <h2 id="loginTitle">Entrar na E-Shop</h2>
                 <p>Informe seus dados para acessar sua conta.</p>
             </div>
@@ -85,19 +112,53 @@
                     <div class="auth-label-row">
                         {{ form.password.label(class_="auth-label") }}
                     </div>
-                    {{ form.password(class_="auth-input", id="password", placeholder="Digite sua senha", autocomplete="current-password") }}
+                    <div class="auth-password-wrap">
+                        {{ form.password(class_="auth-input auth-input-password", id="password", placeholder="Digite sua senha", autocomplete="current-password") }}
+                        <button class="auth-password-toggle" id="togglePassword" type="button"
+                            aria-label="Mostrar senha" aria-pressed="false" aria-controls="password"
+                            title="Mostrar senha">
+                            <svg class="icon-eye-open" viewBox="0 0 24 24" aria-hidden="true">
+                                <path d="M2 12s3.8-7 10-7 10 7 10 7-3.8 7-10 7S2 12 2 12Z" />
+                                <circle cx="12" cy="12" r="3" />
+                            </svg>
+                            <svg class="icon-eye-off" viewBox="0 0 24 24" aria-hidden="true">
+                                <path d="m3 3 18 18" />
+                                <path d="M10.6 10.6a2.5 2.5 0 0 0 3.5 3.5" />
+                                <path d="M9.9 5.2A10.7 10.7 0 0 1 12 5c6.2 0 10 7 10 7a17.6 17.6 0 0 1-4.1 4.9" />
+                                <path d="M6.2 6.2A17.4 17.4 0 0 0 2 12s3.8 7 10 7a10.6 10.6 0 0 0 4.2-.8" />
+                            </svg>
+                        </button>
+                    </div>
                     {% for error in form.password.errors %}<span class="auth-field-error">{{ error }}</span>{% endfor %}
                 </div>
 
                 {{ form.submit(class_="auth-submit", value="Entrar") }}
             </form>
 
+            <p class="auth-demo-note">Ambiente demonstrativo: nenhuma cobrança ou entrega real é realizada.</p>
             <p class="auth-switch">Ainda não tem uma conta? <a href="{{ url_for('auth.register', next=next_url) if next_url else url_for('auth.register') }}">Criar cadastro</a></p>
             <a class="auth-back-home" href="{{ url_for('home') }}">Voltar para o início</a>
         </section>
     </main>
 
-    <footer class="auth-footer"><span>© 2026 E-Shop. Todos os direitos reservados.</span><span>Tecnologia para acompanhar suas ideias.</span></footer>
+    <footer class="auth-footer"><span>© 2026 E-Shop. Todos os direitos reservados.</span><span>Ambiente demonstrativo · Sem cobrança ou entrega real.</span></footer>
+    <script src="{{ url_for('static', filename='js/theme-toggle.js') }}" defer></script>
     <script src="{{ url_for('static', filename='js/home.js') }}" defer></script>
+    <script>
+        (function () {
+            var toggle = document.getElementById('togglePassword');
+            var input = document.getElementById('password');
+            if (!toggle || !input) return;
+
+            toggle.addEventListener('click', function () {
+                var isHidden = input.getAttribute('type') === 'password';
+                input.setAttribute('type', isHidden ? 'text' : 'password');
+                toggle.setAttribute('aria-pressed', isHidden ? 'true' : 'false');
+                var label = isHidden ? 'Ocultar senha' : 'Mostrar senha';
+                toggle.setAttribute('aria-label', label);
+                toggle.setAttribute('title', label);
+            });
+        })();
+    </script>
 </body>
 </html>

@@ -105,22 +105,6 @@
     <footer class="checkout-footer">
         <div class="site-container"><span>© 2026 E-Shop. Todos os direitos reservados.</span><span>Endereços gerenciados na sua conta.</span></div>
     </footer>
-    <script>
-        (function () {
-            var toggle = document.getElementById("themeToggle");
-            if (!toggle) {
-                return;
-            }
-            toggle.addEventListener("click", function () {
-                var nextTheme = document.documentElement.getAttribute("data-theme") === "dark" ? "light" : "dark";
-                document.documentElement.setAttribute("data-theme", nextTheme);
-                try {
-                    localStorage.setItem("eshop-theme", nextTheme);
-                } catch (error) {
-                    // The current page still changes theme when storage is unavailable.
-                }
-            });
-        })();
-    </script>
+    <script src="{{ url_for('static', filename='js/theme-toggle.js') }}" defer></script>
 </body>
 </html>

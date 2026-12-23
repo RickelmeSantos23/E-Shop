@@ -694,6 +694,7 @@ def complete_order():
     ):
         session.pop(key, None)
     session.pop("cart", None)
+    session.pop("cart_colors", None)
 
     flash(
         f"Pedido demonstrativo #{order.id} registrado. "

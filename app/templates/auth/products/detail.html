@@ -226,18 +226,46 @@
                             action="{{ url_for('cart.add_to_cart', product_id=product.id) }}">
                             <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
                             <input type="hidden" name="next" value="{{ request.full_path }}">
-                            <label class="detail-quantity-label" for="productQuantity">Quantidade</label>
-                            <input class="detail-quantity-input" id="productQuantity" type="number"
-                                name="quantity" min="1" max="{{ product.stock }}" value="1" required>
-                            <button class="detail-add-button" type="submit">
-                                <svg viewBox="0 0 24 24" aria-hidden="true">
-                                    <path d="M3 4h2l2.1 11.1a2 2 0 0 0 2 1.6h8.2a2 2 0 0 0 1.9-1.4L21 8H6" />
-                                    <circle cx="10" cy="20" r="1" />
-                                    <circle cx="18" cy="20" r="1" />
-                                    <path d="M12 5v6m-3-3h6" />
-                                </svg>
-                                Adicionar ao carrinho
-                            </button>
+                            {% if color_options %}
+                            <fieldset class="detail-color-fieldset">
+                                <legend class="detail-color-legend">
+                                    Cor:
+                                    <span class="detail-color-current" id="selectedColorLabel">{{ selected_color.label }}</span>
+                                </legend>
+                                <div class="detail-color-swatches">
+                                    {% for option in color_options %}
+                                    <label class="color-swatch" title="{{ option.label }}">
+                                        <input
+                                            class="color-swatch-input visually-hidden"
+                                            type="radio"
+                                            name="color"
+                                            value="{{ option.slug }}"
+                                            data-color-label="{{ option.label }}"
+                                            aria-label="Selecionar cor {{ option.label }}"
+                                            {% if option.slug == selected_color.slug %}checked{% endif %}
+                                        >
+                                        <span class="color-swatch-ring">
+                                            <span class="color-swatch-dot color-swatch-dot--{{ option.slug }}"></span>
+                                        </span>
+                                    </label>
+                                    {% endfor %}
+                                </div>
+                            </fieldset>
+                            {% endif %}
+                            <div class="detail-purchase-row">
+                                <label class="detail-quantity-label" for="productQuantity">Quantidade</label>
+                                <input class="detail-quantity-input" id="productQuantity" type="number"
+                                    name="quantity" min="1" max="{{ product.stock }}" value="1" required>
+                                <button class="detail-add-button" type="submit">
+                                    <svg viewBox="0 0 24 24" aria-hidden="true">
+                                        <path d="M3 4h2l2.1 11.1a2 2 0 0 0 2 1.6h8.2a2 2 0 0 0 1.9-1.4L21 8H6" />
+                                        <circle cx="10" cy="20" r="1" />
+                                        <circle cx="18" cy="20" r="1" />
+                                        <path d="M12 5v6m-3-3h6" />
+                                    </svg>
+                                    Adicionar ao carrinho
+                                </button>
+                            </div>
                         </form>
                         {% else %}
                         <button class="detail-add-button" type="button" disabled>Produto indisponível</button>
@@ -450,33 +478,13 @@
         </div>
     </footer>
 
+    <script src="{{ url_for('static', filename='js/theme-toggle.js') }}" defer></script>
     <script>
         (function () {
-            var root = document.documentElement;
-            var themeToggle = document.getElementById('themeToggle');
             var header = document.getElementById('siteHeader');
             var openButton = document.getElementById('navOpenButton');
             var closeButton = document.getElementById('navCloseButton');
             var mobileNav = document.getElementById('mobileNav');
-
-            function applyTheme(theme) {
-                root.setAttribute('data-theme', theme);
-                try {
-                    localStorage.setItem('eshop-theme', theme);
-                } catch (error) {
-                    // A página continua utilizável sem armazenamento local.
-                }
-                if (themeToggle) {
-                    themeToggle.setAttribute('aria-label', theme === 'dark' ? 'Ativar tema claro' : 'Ativar tema escuro');
-                }
-            }
-
-            if (themeToggle) {
-                themeToggle.addEventListener('click', function () {
-                    var current = root.getAttribute('data-theme') === 'dark' ? 'dark' : 'light';
-                    applyTheme(current === 'dark' ? 'light' : 'dark');
-                });
-            }
 
             function updateHeader() {
                 if (header) header.classList.toggle('is-scrolled', window.scrollY > 8);
@@ -500,6 +508,17 @@
             document.addEventListener('keydown', function (event) {
                 if (event.key === 'Escape') setMobileNav(false);
             });
+
+            var colorLabel = document.getElementById('selectedColorLabel');
+            if (colorLabel) {
+                document.querySelectorAll('.color-swatch-input').forEach(function (input) {
+                    input.addEventListener('change', function () {
+                        if (input.checked && input.dataset.colorLabel) {
+                            colorLabel.textContent = input.dataset.colorLabel;
+                        }
+                    });
+                });
+            }
         })();
     </script>
 </body>

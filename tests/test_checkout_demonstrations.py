@@ -1160,6 +1160,152 @@ class CheckoutDemonstrationTests(unittest.TestCase):
             self.assertEqual(state["cart"], {str(self.product_id): 1})
             self.assertEqual(state["checkout_coupon_id"], coupon_id)
 
+    def test_product_color_swatch_valid_and_invalid_values(self):
+        detail = self.client.get(f"/produto/{self.product_id}")
+        self.assertEqual(detail.status_code, 200)
+        self.assertIn(b'name="color"', detail.data)
+        self.assertIn(b"Preto Grafite", detail.data)
+
+        # Cor válida é salva em cart_colors sem alterar o formato de session["cart"].
+        valid_add = self.client.post(
+            f"/carrinho/adicionar/{self.product_id}",
+            data={"quantity": "1", "color": "azul-marinho"},
+            headers=self.ajax_headers,
+        )
+        self.assertEqual(valid_add.status_code, 200)
+        with self.client.session_transaction() as state:
+            self.assertEqual(state["cart"], {str(self.product_id): 1})
+            self.assertEqual(
+                state["cart_colors"],
+                {str(self.product_id): "azul-marinho"},
+            )
+
+        cart_page = self.client.get("/carrinho")
+        self.assertEqual(cart_page.status_code, 200)
+        self.assertIn("Azul-Marinho".encode(), cart_page.data)
+
+        # Cor fora da lista branca não sobrescreve a seleção válida.
+        invalid_add = self.client.post(
+            f"/carrinho/adicionar/{self.product_id}",
+            data={"quantity": "1", "color": "neon-invalido"},
+            headers=self.ajax_headers,
+        )
+        self.assertEqual(invalid_add.status_code, 200)
+        with self.client.session_transaction() as state:
+            self.assertEqual(state["cart"], {str(self.product_id): 2})
+            self.assertEqual(
+                state["cart_colors"],
+                {str(self.product_id): "azul-marinho"},
+            )
+
+        # Remover item limpa também a cor associada.
+        self.client.post(f"/carrinho/remover/{self.product_id}")
+        with self.client.session_transaction() as state:
+            self.assertEqual(state["cart"], {})
+            self.assertNotIn("cart_colors", state)
+
+    def test_cart_colors_are_preserved_through_login_and_cleared_on_order_completion(self):
+        self.client.post(
+            f"/carrinho/adicionar/{self.product_id}",
+            data={"quantity": "1", "color": "branco-gelo"},
+            headers=self.ajax_headers,
+        )
+
+        login = self.client.post(
+            "/login",
+            data={
+                "email": "checkout@example.com",
+                "password": "Passw0rd!",
+            },
+        )
+        self.assertEqual(login.status_code, 302)
+
+        with self.client.session_transaction() as state:
+            self.assertEqual(state["cart"], {str(self.product_id): 1})
+            self.assertEqual(
+                state["cart_colors"],
+                {str(self.product_id): "branco-gelo"},
+            )
+            state["checkout_address_id"] = self.address_id
+            state["checkout_shipping_method"] = "padrao"
+            state["checkout_payment_method"] = "pix"
+
+        complete = self.client.post("/finalizar-compra/concluir")
+        self.assertEqual(complete.status_code, 302)
+        with self.app.app_context():
+            self.assertEqual(self.Order.query.count(), 1)
+        with self.client.session_transaction() as state:
+            self.assertNotIn("cart", state)
+            self.assertNotIn("cart_colors", state)
+
+    def test_order_receipt_displays_simulated_delivery_timeline(self):
+        self.set_cart(self.product_id)
+        login = self.client.post(
+            "/login",
+            data={
+                "email": "checkout@example.com",
+                "password": "Passw0rd!",
+            },
+        )
+        self.assertEqual(login.status_code, 302)
+        with self.client.session_transaction() as state:
+            state["checkout_address_id"] = self.address_id
+            state["checkout_shipping_method"] = "padrao"
+            state["checkout_payment_method"] = "pix"
+
+        complete = self.client.post("/finalizar-compra/concluir")
+        self.assertEqual(complete.status_code, 302)
+        with self.app.app_context():
+            order_id = self.Order.query.order_by(self.Order.id.desc()).first().id
+
+        receipt = self.client.get(f"/conta/pedidos/{order_id}")
+        self.assertEqual(receipt.status_code, 200)
+        body = receipt.data.decode("utf-8")
+        self.assertIn("Status: Demonstrativo", body)
+        self.assertIn("Simulação demonstrativa", body)
+        self.assertIn("não há código de rastreio, transportadora, envio ou entrega real", body)
+        self.assertIn('aria-current="step"', body)
+        for label in (
+            "Pedido confirmado",
+            "Separado / enviado",
+            "Em trânsito",
+            "Saiu para entrega",
+            "Entregue",
+        ):
+            self.assertIn(label, body)
+
+    def test_order_receipt_renders_confirmation_banner_and_finish_action(self):
+        self.set_cart(self.product_id)
+        login = self.client.post(
+            "/login",
+            data={
+                "email": "checkout@example.com",
+                "password": "Passw0rd!",
+            },
+        )
+        self.assertEqual(login.status_code, 302)
+        with self.client.session_transaction() as state:
+            state["checkout_address_id"] = self.address_id
+            state["checkout_shipping_method"] = "padrao"
+            state["checkout_payment_method"] = "pix"
+
+        complete = self.client.post("/finalizar-compra/concluir")
+        self.assertEqual(complete.status_code, 302)
+        self.assertEqual(complete.headers["Location"], "/conta/compras")
+
+        with self.app.app_context():
+            order_id = self.Order.query.order_by(self.Order.id.desc()).first().id
+
+        receipt = self.client.get(f"/conta/pedidos/{order_id}")
+        self.assertEqual(receipt.status_code, 200)
+        body = receipt.data.decode("utf-8")
+        self.assertIn('class="order-confirmation-banner"', body)
+        self.assertIn("Pedido demonstrativo registrado", body)
+        self.assertIn("Nenhuma cobrança, envio ou entrega real foi realizada.", body)
+        self.assertIn('class="order-receipt-slot"', body)
+        self.assertIn('class="order-finish-button" href="/"', body)
+        self.assertIn(">Concluir</a>", body)
+
 
 if __name__ == "__main__":
     unittest.main()
