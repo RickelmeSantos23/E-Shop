@@ -166,7 +166,7 @@
     font-weight: 700;
 }
 .product-feedback-shortcuts a:hover { border-color: var(--eshop-blue); }
-.product-feedback-shortcuts a:focus-visible { outline: 2px solid var(--eshop-blue); outline-offset: 2px; }
+.product-feedback-shortcuts a:focus-visible { outline: 3px solid var(--eshop-purple); outline-offset: 2px; }
 .product-feedback-shortcuts span { color: var(--eshop-muted); font-variant-numeric: tabular-nums; }
 .detail-price-wrap {
     display: grid;

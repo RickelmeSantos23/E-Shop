@@ -44,7 +44,7 @@ html[data-theme="dark"] {
     --eshop-purple: #A78BFA;
     --color-highlight-surface: #1B2A42;
     --eshop-dark: #0B172A;
-    --color-accent-text: #F4F6FB;
+    --color-accent-text: #10B981;
     --color-danger-text: #fca5a5;
     --eshop-shadow: 0 22px 55px rgba(0, 0, 0, .26);
 }
@@ -53,7 +53,7 @@ html { scroll-behavior: smooth; scroll-padding-top: 160px; background: var(--esh
 body { margin: 0; overflow-x: hidden; background: var(--eshop-bg); color: var(--eshop-text); font-family: var(--eshop-body); -webkit-font-smoothing: antialiased; text-rendering: optimizeLegibility; transition: background .3s ease, color .3s ease; }
 body, button, input { font-family: var(--eshop-body); }
 body * { box-sizing: border-box; }
-:focus-visible { outline: 3px solid var(--eshop-blue); outline-offset: 3px; }
+:focus-visible { outline: 3px solid var(--eshop-purple); outline-offset: 3px; }
 a { color: inherit; text-decoration: none; }
 button {
     font: inherit;
@@ -99,7 +99,7 @@ img { display: block; max-width: 100%; }
 .account-menu > summary { list-style: none; cursor: pointer; }
 .account-menu > summary::-webkit-details-marker { display: none; }
 .account-menu-trigger { min-height: 2.5rem; }
-.account-menu-trigger:focus-visible { outline: 2px solid var(--eshop-blue); outline-offset: 3px; border-radius: 6px; }
+.account-menu-trigger:focus-visible { outline: 3px solid var(--eshop-purple); outline-offset: 3px; border-radius: 6px; }
 .account-menu-trigger .account-menu-chevron { width: .9rem; height: .9rem; transition: transform .2s ease; }
 .account-menu[open] .account-menu-chevron { transform: rotate(180deg); }
 .account-menu-panel {
@@ -150,7 +150,7 @@ img { display: block; max-width: 100%; }
     cursor: pointer;
 }
 .account-menu-action:hover { background: var(--color-highlight-surface); color: var(--color-primary); }
-.account-menu-action:focus-visible { outline: 2px solid var(--eshop-blue); outline-offset: 2px; }
+.account-menu-action:focus-visible { outline: 3px solid var(--eshop-purple); outline-offset: 2px; }
 .account-menu-action > svg { width: 1.15rem; height: 1.15rem; flex: 0 0 auto; color: var(--color-primary); }
 .account-menu-action > span { display: grid; gap: .15rem; }
 .account-menu-danger { color: var(--color-danger-text); }
@@ -649,10 +649,10 @@ html[data-theme="dark"] .catalog-desktop-toggle:focus-visible { outline-color: #
 .catalog-price-range legend { margin-bottom: .15rem; color: var(--eshop-muted); font-size: .7rem; font-weight: 700; }
 .catalog-range-field { display: block; min-width: 0; line-height: 1; }
 .catalog-range-field input[type="range"] { display: block; width: 100%; height: 1.25rem; margin: 0; accent-color: var(--color-primary); cursor: pointer; }
-.catalog-range-field input[type="range"]:focus-visible { outline: 2px solid var(--eshop-blue); outline-offset: 3px; border-radius: 4px; }
+.catalog-range-field input[type="range"]:focus-visible { outline: 3px solid var(--eshop-purple); outline-offset: 3px; border-radius: 4px; }
 .catalog-filter-field { display: flex; min-width: 0; flex-direction: column; gap: .38rem; color: var(--eshop-muted); font-size: .7rem; font-weight: 700; }
 .catalog-filter-field input, .catalog-filter-field select { width: 100%; min-height: 2.55rem; padding: .55rem .65rem; border: 1px solid var(--eshop-line); border-radius: 7px; background: var(--eshop-surface); color: var(--eshop-text); font: inherit; font-size: .78rem; }
-.catalog-filter-field input:focus-visible, .catalog-filter-field select:focus-visible { outline: 2px solid var(--eshop-blue); outline-offset: 2px; }
+.catalog-filter-field input:focus-visible, .catalog-filter-field select:focus-visible { outline: 3px solid var(--eshop-purple); outline-offset: 2px; }
 .catalog-filter-checkbox { display: flex; min-height: 2.55rem; align-items: center; gap: .55rem; color: var(--eshop-text); font-size: .74rem; font-weight: 650; cursor: pointer; }
 .catalog-filter-checkbox input { width: 1rem; height: 1rem; margin: 0; accent-color: var(--color-primary); }
 .catalog-filter-checkbox small { color: var(--eshop-muted); font-size: .69rem; font-weight: 500; }
