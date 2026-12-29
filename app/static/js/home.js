@@ -110,6 +110,9 @@ document.addEventListener('DOMContentLoaded', function () {
     var slideTimer = null;
     var reducedMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     var homeTopLinks = document.querySelectorAll('[data-home-top], [data-footer-home]');
+    var mainNavHomeLink = document.querySelector('.main-nav .nav-link[data-home-top]');
+    var isHomeNavActive = false;
+    var activateHomeNav = null;
 
     homeTopLinks.forEach(function (homeTopLink) {
         homeTopLink.addEventListener('click', function (event) {
@@ -121,6 +124,9 @@ document.addEventListener('DOMContentLoaded', function () {
             }
 
             event.preventDefault();
+            if (typeof activateHomeNav === 'function') {
+                activateHomeNav();
+            }
             window.scrollTo({
                 top: 0,
                 behavior: reducedMotion ? 'auto' : 'smooth'
@@ -411,6 +417,12 @@ document.addEventListener('DOMContentLoaded', function () {
     }
 
     function updateFilterLinks(term) {
+        if (isHomeNavActive) {
+            if (typeof activateHomeNav === 'function') {
+                activateHomeNav();
+            }
+            return;
+        }
         var sortValue = sortInput ? sortInput.value : 'recommended';
         var hasSpecificFilters = Boolean(
             (minPriceInput && minPriceInput.value) ||
@@ -543,7 +555,33 @@ document.addEventListener('DOMContentLoaded', function () {
         );
     }
 
-    function applyProductFilters() {
+    var catalogResults = document.querySelector('.catalog-results');
+    var lockedResultsMinHeight = 0;
+
+    function lockCatalogHeight() {
+        if (!catalogResults) return;
+        var currentHeight = catalogResults.offsetHeight;
+        if (currentHeight > lockedResultsMinHeight) {
+            lockedResultsMinHeight = currentHeight;
+            catalogResults.style.minHeight = lockedResultsMinHeight + 'px';
+        }
+    }
+
+    function releaseCatalogHeight() {
+        lockedResultsMinHeight = 0;
+        if (catalogResults) {
+            catalogResults.style.minHeight = '';
+        }
+    }
+
+    function applyProductFilters(options) {
+        var opts = options || {};
+        var isLiveSearch = Boolean(opts.liveSearch);
+        isHomeNavActive = false;
+        if (mainNavHomeLink) {
+            mainNavHomeLink.classList.remove('is-active');
+            mainNavHomeLink.removeAttribute('aria-current');
+        }
         var searchValue = desktopInput ? desktopInput.value.trim() : '';
         var searchTerm = normalizeText(searchValue);
         var minPrice = minPriceInput ? minPriceInput.value.trim() : '';
@@ -565,6 +603,10 @@ document.addEventListener('DOMContentLoaded', function () {
             }
             updateFilterLinks(searchTerm);
             return;
+        }
+
+        if (isLiveSearch) {
+            lockCatalogHeight();
         }
 
         updateCatalogUrl(searchValue, minPrice, maxPrice, inStock, sort);
@@ -615,6 +657,23 @@ document.addEventListener('DOMContentLoaded', function () {
         }
 
         function setCatalogLoading(loading) {
+            if (isLiveSearch) {
+                // Na busca ao digitar, não esconde o grid para não colapsar altura nem puxar a rolagem.
+                if (productGrid) {
+                    if (loading) {
+                        productGrid.setAttribute('aria-busy', 'true');
+                    } else {
+                        productGrid.removeAttribute('aria-busy');
+                    }
+                }
+                return;
+            }
+            if (loading && catalogResults && productGrid && !lockedResultsMinHeight) {
+                var currentHeight = productGrid.offsetHeight;
+                if (currentHeight > 0) {
+                    catalogResults.style.minHeight = currentHeight + 'px';
+                }
+            }
             if (productGrid) {
                 productGrid.classList.toggle('is-loading', loading);
                 if (loading) {
@@ -626,6 +685,9 @@ document.addEventListener('DOMContentLoaded', function () {
             if (skeletonGrid) {
                 if (loading) ensureSkeletonCards();
                 skeletonGrid.hidden = !loading;
+            }
+            if (!loading && catalogResults && !lockedResultsMinHeight) {
+                catalogResults.style.minHeight = '';
             }
         }
 
@@ -669,22 +731,30 @@ document.addEventListener('DOMContentLoaded', function () {
                     if (!card) return;
                     matchedIds[String(productId)] = true;
                     card.classList.remove('is-hidden');
-                    if (!reducedMotionActive) {
+                    if (!reducedMotionActive && !isLiveSearch) {
                         card.classList.add('is-revealed');
                     }
                     visibleCards.push(card);
                 });
 
-                visibleCards.forEach(function (card) {
-                    productGrid.appendChild(card);
-                });
+                var desiredOrder = visibleCards.slice();
                 productCards.forEach(function (card) {
                     var productId = card.getAttribute('data-product-id');
                     if (!matchedIds[productId]) {
                         card.classList.add('is-hidden');
-                        productGrid.appendChild(card);
+                        desiredOrder.push(card);
                     }
                 });
+
+                var currentOrder = Array.prototype.slice.call(productGrid.children);
+                var orderChanged = desiredOrder.length !== currentOrder.length || desiredOrder.some(function (card, index) {
+                    return currentOrder[index] !== card;
+                });
+                if (orderChanged) {
+                    desiredOrder.forEach(function (card) {
+                        productGrid.appendChild(card);
+                    });
+                }
 
                 setCatalogLoading(false);
 
@@ -770,27 +840,30 @@ document.addEventListener('DOMContentLoaded', function () {
     });
     setFilterDrawer(false, false);
 
-    if (desktopInput) {
-        desktopInput.addEventListener('input', function () {
-            syncSearchInputs(desktopInput.value, desktopInput);
-            window.clearTimeout(filterDebounce);
-            filterDebounce = window.setTimeout(applyProductFilters, 180);
+    [desktopInput, mobileInput].forEach(function (input) {
+        if (!input) return;
+        input.addEventListener('focus', function () {
+            lockCatalogHeight();
         });
-    }
-
-    if (mobileInput) {
-        mobileInput.addEventListener('input', function () {
-            syncSearchInputs(mobileInput.value, mobileInput);
-            window.clearTimeout(filterDebounce);
-            filterDebounce = window.setTimeout(applyProductFilters, 180);
+        input.addEventListener('blur', function () {
+            releaseCatalogHeight();
         });
-    }
+        input.addEventListener('input', function () {
+            lockCatalogHeight();
+            syncSearchInputs(input.value, input);
+            window.clearTimeout(filterDebounce);
+            filterDebounce = window.setTimeout(function () {
+                applyProductFilters({ liveSearch: true });
+            }, 180);
+        });
+    });
 
     [desktopForm, mobileForm].forEach(function (form) {
         if (form) {
             form.addEventListener('submit', function (event) {
                 event.preventDefault();
                 window.clearTimeout(filterDebounce);
+                releaseCatalogHeight();
                 applyProductFilters();
                 var productsSection = document.getElementById('produtos');
                 if (productsSection) {
@@ -972,59 +1045,45 @@ document.addEventListener('DOMContentLoaded', function () {
     }
 
     // ===== Liquid Pill Nav (.main-nav .nav-inner) =====
-    var reducedMotionQuery = window.matchMedia
-        ? window.matchMedia('(prefers-reduced-motion: reduce)')
-        : null;
     var navInner = document.querySelector('.main-nav .nav-inner');
+    var navLinks = navInner ? Array.prototype.slice.call(navInner.querySelectorAll('.nav-link')) : [];
     var navPill = null;
-    var navDroplet = null;
-    var lastPillLeft = null;
-    var lastPillWidth = null;
     var syncNavPill = null;
+
+    activateHomeNav = function () {
+        isHomeNavActive = true;
+        if (!navInner || !mainNavHomeLink) return;
+        navLinks.forEach(function (link) {
+            var isHome = link === mainNavHomeLink;
+            link.classList.toggle('is-active', isHome);
+            link.classList.remove('is-pill-preview');
+            if (isHome) {
+                link.setAttribute('aria-current', 'true');
+            } else {
+                link.removeAttribute('aria-current');
+            }
+        });
+        if (typeof syncNavPill === 'function') {
+            syncNavPill();
+        }
+    };
 
     if (navInner && navInner.querySelector('.nav-link.is-active')) {
         navInner.classList.add('has-liquid-pill');
         navPill = document.createElement('span');
         navPill.className = 'nav-pill-indicator';
         navPill.setAttribute('aria-hidden', 'true');
-        navDroplet = document.createElement('span');
-        navDroplet.className = 'nav-pill-droplet';
-        navDroplet.setAttribute('aria-hidden', 'true');
         navInner.insertBefore(navPill, navInner.firstChild);
-        navInner.insertBefore(navDroplet, navInner.firstChild);
 
-        var navLinks = Array.prototype.slice.call(navInner.querySelectorAll('.nav-link'));
-
-        function placePillOnLink(target, animateDroplet) {
+        function placePillOnLink(target) {
             if (!target || !navPill) return;
             var left = target.offsetLeft;
             var width = target.offsetWidth;
             if (!width) return;
 
-            var shouldDrop = (
-                animateDroplet &&
-                lastPillLeft !== null &&
-                Math.abs(left - lastPillLeft) > 12 &&
-                !(reducedMotionQuery && reducedMotionQuery.matches)
-            );
-
-            if (shouldDrop && navDroplet) {
-                var fromX = lastPillLeft + (lastPillWidth / 2) - 8;
-                var toX = left + (width / 2) - 8;
-                var midX = fromX + (toX - fromX) * 0.45;
-                navDroplet.style.setProperty('--drop-from', fromX + 'px');
-                navDroplet.style.setProperty('--drop-mid', midX + 'px');
-                navDroplet.style.setProperty('--drop-to', toX + 'px');
-                navDroplet.classList.remove('is-trailing');
-                void navDroplet.offsetWidth;
-                navDroplet.classList.add('is-trailing');
-            }
-
             navPill.style.width = width + 'px';
             navPill.style.transform = 'translate3d(' + left + 'px, 0, 0)';
             navPill.classList.add('is-ready');
-            lastPillLeft = left;
-            lastPillWidth = width;
         }
 
         function clearPreview() {
@@ -1033,14 +1092,14 @@ document.addEventListener('DOMContentLoaded', function () {
             });
         }
 
-        syncNavPill = function (skipDroplet) {
+        syncNavPill = function () {
             clearPreview();
             var activeLink = navInner.querySelector('.nav-link.is-active');
             if (!activeLink) {
                 navPill.classList.remove('is-ready');
                 return;
             }
-            placePillOnLink(activeLink, !skipDroplet);
+            placePillOnLink(activeLink);
         };
 
         navLinks.forEach(function (link) {
@@ -1050,34 +1109,34 @@ document.addEventListener('DOMContentLoaded', function () {
                 if (!link.classList.contains('is-active')) {
                     link.classList.add('is-pill-preview');
                 }
-                placePillOnLink(link, true);
+                placePillOnLink(link);
             });
             link.addEventListener('focus', function () {
                 clearPreview();
                 if (!link.classList.contains('is-active')) {
                     link.classList.add('is-pill-preview');
                 }
-                placePillOnLink(link, false);
+                placePillOnLink(link);
             });
             link.addEventListener('blur', function () {
-                syncNavPill(true);
+                syncNavPill();
             });
         });
 
         navInner.addEventListener('mouseleave', function () {
-            syncNavPill(true);
+            syncNavPill();
         });
 
         window.addEventListener('resize', function () {
-            syncNavPill(true);
+            syncNavPill();
         }, { passive: true });
 
         if (document.fonts && document.fonts.ready) {
             document.fonts.ready.then(function () {
-                syncNavPill(true);
+                syncNavPill();
             });
         }
-        syncNavPill(true);
+        syncNavPill();
     }
 
     // ===== Filtros recolhíveis no desktop (Collapse / Expand) =====
