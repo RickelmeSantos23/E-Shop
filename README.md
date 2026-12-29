@@ -1,21 +1,23 @@
 # E-Shop
 
-Plataforma de e-commerce **demonstrativa** desenvolvida com **Python, Flask, SQLite, HTML5, CSS3, JavaScript vanilla e Jinja2**. O projeto simula o fluxo de uma loja virtual — do catálogo e detalhes do produto até endereços salvos, checkout e histórico de pedidos — sem gateways de pagamento ou integrações logísticas reais.
+Aplicação de e-commerce **demonstrativa e não comercial** desenvolvida com **Python, Flask, SQLite, HTML5, CSS3, JavaScript vanilla e Jinja2**. O projeto simula o fluxo completo de uma loja virtual — vitrine, catálogo, produto, seleção de cor em sessão, carrinho, endereços salvos, checkout e histórico de pedidos — sem gateways de pagamento nem integrações logísticas reais.
 
-> **Status:** aplicação de estudo e demonstração. Pedidos são registros locais no SQLite; não há cobrança, contratação de transporte, envio real ou baixa de estoque.
+> **Aviso demonstrativo:** ambiente de estudo e demonstração. Pedidos são registros locais no SQLite com *snapshots* congelados; não há cobrança, contratação de transportadora, envio real ou baixa de estoque.
 
-## Funcionalidades atuais
+## Estado atual e funcionalidades
 
-- **Catálogo e detalhes do produto:** vitrine com banners, categorias, busca e filtros, imagens de produto exibidas por inteiro e páginas individuais com disponibilidade, perguntas, respostas administrativas e opiniões.
-- **Opiniões:** ordenação por mais recentes, maior nota ou menor nota; média e quantidade calculadas no momento da exibição. O site informa que não são avaliações de compra verificada.
-- **Perguntas e respostas:** usuários autenticados podem publicar e gerenciar as próprias perguntas, com filtros e contagens de respondidas e aguardando resposta nas páginas do produto e da conta; administradores podem publicar ou editar respostas oficiais.
-- **Autenticação e segurança:** cadastro, login e logout com senhas protegidas por hash, proteção CSRF e isolamento de dados por usuário.
-- **Carrinho e cupons:** carrinho em sessão, validação do estoque disponível e cupons demonstrativos com datas comparadas em UTC. Os totais são atualizados sem recarregar a página.
-- **Endereços salvos:** gerenciamento de endereços restrito à conta autenticada e seleção no checkout. Editar ou remover um endereço não altera os snapshots dos pedidos já registrados.
-- **Checkout demonstrativo:** validação e salvamento assíncrono do endereço, seleção de DDI, consulta de CEP pelo ViaCEP com possibilidade de preenchimento manual, além de opções ilustrativas de frete e pagamento.
-- **Pedidos:** confirmação explícita cria registros locais com snapshots de itens, valores e endereço. Compras e Histórico dão acesso ao comprovante demonstrativo com os detalhes congelados do pedido; mudanças posteriores em produtos ou endereços não alteram esses snapshots.
-- **Conta:** Compras mostra os cinco pedidos mais recentes; Histórico lista todos os pedidos da conta em ordem cronológica decrescente. Ambas as telas permitem abrir o comprovante demonstrativo, além de oferecer as áreas de perguntas, opiniões e endereços.
-- **Interface:** temas claro/escuro (`data-theme`), layout responsivo e paleta baseada em roxo para marca/ações, azul na estrutura, tons neutros para leitura e branco ou verde para valores financeiros. Ícones de interface usam SVG.
+- **Vitrine e catálogo:** busca, categorias, banners com contador, seção *Monte seu setup* (*Para jogar*, *Para ouvir*, *Para digitar*), faixa de ofertas demonstrativas (sem urgência artificial), mídias em `4:3` (`object-fit: contain`) e atalhos diretos para `#opinioes` e `#perguntas` nos cards.
+- **Navegação e filtros:** barra principal com indicador *pill* em Roxo sólido (artefato `.nav-pill-droplet` removido e estado ativo em **Início** preservado após filtros), filtros laterais recolhíveis no desktop (`Collapse` / `Expand`), acordeões acessíveis, cartão contextual flutuante, *sliders* sincronizados com URL/campos e *skeleton screen* com feixe sólido (zero degradês).
+- **Busca estável (commit `b9867b8`):** a digitação em `#productSearch` / `#mobileProductSearch` não oculta a grade nem derruba a altura do documento durante o filtro, e `scroll-padding-top: 160px` foi movido do `html` para `scroll-margin-top` nas seções com `id` (além de `body { overflow-x: clip }`), evitando que a página suba sozinha ao digitar.
+- **Seleção de cor (*swatches*):** bolinhas acessíveis (`<input type="radio">`) com classes CSS sólidas em `app/products/variants.py`, persistidas em chave isolada `session["cart_colors"]` sem alterar `session["cart"]`, o esquema SQLite ou *snapshots* antigos.
+- **Opiniões e perguntas:** ordenação e média de opiniões calculada em tempo real (não vinculadas a compra verificada); perguntas com filtros e respostas oficiais de administradores.
+- **Autenticação e conta:** tela de login em dois painéis com botão acessível de mostrar/ocultar senha, cadastro, logout, troca e remoção anonimizada de conta com proteção CSRF e preservação do carrinho na sessão.
+- **Carrinho, endereços e checkout:** validação de estoque, cupons demonstrativos (comparação em UTC), consulta de CEP via ViaCEP com fallback manual, seleção de DDI e opções ilustrativas de frete e pagamento.
+- **Pedidos e comprovante:** *snapshots* imutáveis de itens, valores e endereço em **Compras** (5 mais recentes) e **Histórico** (todos), selo verde de confirmação demonstrativa, recibo deslizante com botão **Concluir** e linha do tempo ilustrativa de entrega em 5 etapas.
+- **Identidade visual e acessibilidade:**
+  - **100% cores sólidas** (0 ocorrências de `gradient` em `app/static/css/*.css`): Roxo sólido (`#6A2BD9` / `#A78BFA`) em ações principais e `:focus-visible`, Azul-Marinho (`#142440`) na estrutura, Branco/Cinza/Grafite neutros, Verde sólido (`#047857` claro / `#10B981` escuro) para valores financeiros e confirmações, e Vermelho para erros/alertas.
+  - **Temas claro/escuro (`data-theme`):** alternância compartilhada em todas as 11 páginas com `#themeToggle` via `app/static/js/theme-toggle.js` (eclipse em porcelana).
+  - **Movimento reduzido:** respeito estrito a `@media (prefers-reduced-motion: reduce)` em todos os fluxos animados (`home.css`, `product.css`, `cart.css`, `auth.css` e `orders.css`).
 
 ## Tecnologias
 
@@ -24,8 +26,8 @@ Plataforma de e-commerce **demonstrativa** desenvolvida com **Python, Flask, SQL
 - **Autenticação:** Flask-Login e Flask-Bcrypt.
 - **Formulários e segurança:** Flask-WTF e proteção CSRF.
 - **Frontend:** Jinja2, HTML5, CSS3 e JavaScript vanilla.
-- **Testes:** `unittest` (30 testes automatizados).
-- **Consulta de CEP:** ViaCEP; não há integração com transportadoras.
+- **Testes:** `unittest` (**46 testes automatizados**).
+- **Consulta de CEP:** ViaCEP (sem integração com transportadoras ou gateways de pagamento).
 
 ## Como executar localmente
 
@@ -34,23 +36,23 @@ Plataforma de e-commerce **demonstrativa** desenvolvida com **Python, Flask, SQL
 - Python 3.10 ou superior.
 - Git (opcional, para clonar o repositório).
 
-### 2. Obter o projeto e criar o ambiente
+### 2. Criar o ambiente virtual e instalar dependências
 
-Na pasta do projeto — a mesma que contém `run.py` — execute: 
+Na raiz do projeto (a mesma pasta que contém `run.py`):
 
 ```bash
 python -m venv venv
 ```
 
-Ative o ambiente virtual. No Windows PowerShell:
+Ative o ambiente virtual:
 
 ```powershell
+# Windows PowerShell
 .\venv\Scripts\Activate.ps1
 ```
 
-No macOS/Linux:
-
 ```bash
+# macOS / Linux
 source venv/bin/activate
 ```
 
@@ -62,17 +64,17 @@ python -m pip install -r requirements.txt
 
 ### 3. Configurar as variáveis de ambiente
 
-Copie `.env.example` para `.env` e substitua o valor de `SECRET_KEY` por uma chave aleatória. Uma forma de gerar a chave é:
+Copie `.env.example` para `.env` e defina uma `SECRET_KEY` aleatória:
 
 ```bash
 python -c "import secrets; print(secrets.token_hex(32))"
 ```
 
-Mantenha essa chave apenas no arquivo `.env`, que não deve ser enviado ao GitHub. `FLASK_DEBUG=true` pode ser usado durante o desenvolvimento local; não ative o modo de depuração em um servidor público.
+Não publique `.env`. `FLASK_DEBUG=true` deve ser usado apenas localmente.
 
-### 4. Cadastrar os produtos demonstrativos
+### 4. Popular os produtos demonstrativos
 
-O banco SQLite e as tabelas são criados na primeira inicialização. Os cupons de demonstração também são cadastrados automaticamente. Para inserir os produtos iniciais, execute uma vez:
+O banco SQLite e os cupons demonstrativos são criados na primeira inicialização. Para inserir os produtos iniciais, execute uma vez:
 
 ```bash
 python -m app.products.seed
@@ -84,52 +86,94 @@ python -m app.products.seed
 python run.py
 ```
 
-Abra `http://127.0.0.1:5000` no navegador. Crie uma conta pela própria tela de cadastro para testar o login e o checkout.
+Acesse `http://127.0.0.1:5000`. Crie uma conta pela tela de cadastro para testar login, checkout e comprovantes.
 
-### Testes automatizados
-
-Com o ambiente virtual ativado, execute:
+### 6. Testes automatizados
 
 ```powershell
-.\venv\Scripts\python.exe -m unittest discover -s tests -p "test_*.py"
+venv\Scripts\python.exe -m unittest discover -s tests -q
 ```
 
-### Validar o pedido demonstrativo no navegador
+Estado validado após o commit `b9867b8`: **46 testes passando**.
 
-1. Entre na conta, adicione um produto ao carrinho e acesse **Finalizar compra**.
-2. Salve um endereço, selecione uma entrega e uma forma de pagamento demonstrativas.
-3. Clique em **Concluir pedido demonstrativo**.
-4. Confira o registro em **Minha conta > Compras**, abra o comprovante demonstrativo e consulte a listagem completa em **Histórico**.
+### 7. Validar o fluxo demonstrativo no navegador
 
-O fluxo não cobra, não contrata transportadora, não envia produtos e não baixa o estoque.
+1. Entre na conta, escolha um produto e sua cor, adicione ao carrinho e acesse **Finalizar compra**.
+2. Salve um endereço e selecione entrega e pagamento demonstrativos.
+3. Clique em **Concluir pedido demonstrativo** (o redirecionamento permanece em `/conta/compras`).
+4. Abra o comprovante demonstrativo em **Compras** ou **Histórico** e confira o selo de confirmação, o recibo deslizante, a linha do tempo simulada e o botão **Concluir**.
+
+## Revisão dos avisos demonstrativos (auditoria)
+
+O caráter demonstrativo precisa continuar claro em todo o fluxo, mas a auditoria encontrou **repetição excessiva** em alguns templates e **ausência** em outros:
+
+| Arquivo | Ocorrências | Diagnóstico / sugestão futura |
+|---|---|---|
+| `app/templates/auth/home.html` | 20 | Repete o aviso na barra superior, 3× no hero, faixa `.promo-strip`, seção de confiança e rodapé. Pode manter apenas barra superior, selo de oferta e rodapé. |
+| `app/templates/auth/orders/detail.html` | 19 | Repete em título, cabeçalho, selo, status, entrega, 5 etapas da linha do tempo, totais, disclaimer e rodapé. Pode centralizar no cabeçalho + nota única da linha do tempo + rodapé. |
+| `app/templates/auth/orders/list.html` | 12 | Repete em todos os cards e totais. Pode manter 1 aviso no topo + selo discreto por card + rodapé. |
+| `app/templates/auth/checkout/address.html` | 11 | Repete em cada subtítulo de entrega/pagamento/cupom. Pode consolidar em 1 faixa clara no resumo e manter o aviso no botão final. |
+| `app/templates/auth/products/detail.html` | 6 | Equilíbrio aceitável (barra superior, rótulo do preço e rodapé). |
+| `app/templates/auth/login.html` | 5 | Equilíbrio aceitável (selo no painel, nota do cartão e rodapé). |
+| `app/templates/auth/cart.html` | 4 | Alinhado (barra superior e rodapé, sem `"sem juros"`). |
+| `app/templates/auth/feedback/account.html` / `answer.html` | 1 cada | Suficiente. |
+| `app/templates/auth/addresses/form.html` e `list.html` | 0 | Sem aviso; basta manter o rodapé coerente caso deseje padronizar. |
+| `app/templates/auth/register.html` | 0 | Sem aviso; vale incluir uma nota discreta equivalente à do `login.html`. |
+
+Neste `README.md`, o aviso foi consolidado no topo e nas seções de validação/limitações para evitar redundância.
 
 ## Estrutura do projeto
 
+Árvore real conferida na raiz do repositório:
+
 ```text
 app/
-├── auth/          # Cadastro, login, logout, formulário e modelo de usuário
-├── cart/          # Operações do carrinho
-├── checkout/      # Endereço, cupons, frete demonstrativo e validações
-├── orders/        # Snapshots de pedidos demonstrativos e telas da conta
-├── products/      # Modelo, rotas e carga inicial de produtos
-├── static/        # CSS, JavaScript e imagens
-└── templates/     # Templates Jinja2
+├── admin/         # Pacote vazio (__init__.py) — reservado / sem imports ativos
+├── auth/          # Cadastro, login, logout, comandos CLI, formulários e modelo User
+├── cart/          # Operações do carrinho em sessão (cart + cart_colors)
+├── checkout/      # Endereço, cupons, frete demonstrativo, seed e validações
+├── main/          # Pacote vazio (__init__.py) — reservado / sem imports ativos
+├── migrations/    # Script add_user_role.py
+├── orders/        # Modelos Order/OrderItem, serviços de snapshot e telas da conta
+├── payments/      # Pacote vazio (__init__.py) — reservado / sem imports ativos
+├── products/      # Modelos, rotas, serviços, seed e variantes de cor (variants.py)
+├── static/
+│   ├── css/       # auth.css, cart.css, checkout.css, feedback.css, home.css, orders.css, product.css, style.css*
+│   ├── images/
+│   │   ├── icons/     # 7 PNGs não referenciados*
+│   │   └── produtos/  # Imagens reais dos 4 produtos seeded
+│   └── js/        # cart.js, checkout*.js, home.js, theme-toggle.js
+├── templates/
+│   └── auth/      # Contém todos os templates Jinja2 (home, cart, login, register, products, checkout, orders, addresses, feedback, partials)
+├── __init__.py    # Factory create_app() e rota "/"
+└── extensions.py  # Instâncias Flask (db, bcrypt, csrf, login_manager)
+docs/
+└── product-feedback-migration.md
+tests/
+├── test_account_management.py
+├── test_catalog_filters.py
+├── test_checkout_demonstrations.py
+└── test_product_feedback.py
 config.py          # Configurações e leitura do .env
 run.py             # Inicialização local do Flask
 requirements.txt   # Dependências Python
 .env.example       # Modelo de variáveis de ambiente
 ```
 
+### Itens legados e oportunidades de limpeza (sem alterar o núcleo agora)
+
+- **`app/static/css/style.css`:** sem nenhuma referência nos templates atuais; candidato a arquivamento ou remoção após confirmação visual.
+- **`app/static/images/icons/*.png` (7 arquivos):** sem referências em HTML/CSS (os ícones de interface atuais usam SVG inline).
+- **`app/admin/`, `app/main/`, `app/payments/`:** pacotes vazios apenas com `__init__.py`, sem imports em `app/__init__.py` ou `run.py`; podem ser removidos ou preenchidos em uma frente futura.
+- **Organização de `app/templates/auth/`:** hoje concentra também páginas públicas e de conta (`home.html`, `cart.html`, `products/`, `orders/`, `checkout/`, `addresses/`, `feedback/`). Eventual reorganização deve ser feita em PR isolada atualizando os `render_template(...)` correspondentes.
+
 ## Limitações conhecidas
 
-- O frete, os cupons, os pagamentos e os pedidos são demonstrativos. Não há integração com transportadoras ou gateways como Mercado Pago, nem cobranças, envios ou baixa de estoque.
-- As opiniões e respectivas médias refletem os registros da aplicação; não há verificação de compra associada.
+- Frete, cupons, pagamentos, rastreamento e pedidos são exclusivamente demonstrativos.
+- As opiniões não possuem vínculo de compra verificada.
 - A newsletter ainda não envia nem armazena inscrições.
-- A conta oferece gerenciamento de endereços, perguntas, opiniões e pedidos, mas não inclui configurações de perfil além desses fluxos.
-- Alguns links de redes sociais e dados de contato do rodapé ainda são provisórios e precisam ser substituídos pelos destinos oficiais.
+- Links de redes sociais e contato no rodapé são provisórios.
 
 ## Cuidados ao publicar
 
-O repositório não deve conter `.env`, `instance/ecommerce.db`, ambientes virtuais, arquivos `__pycache__` ou dados de usuários. O `.gitignore` já exclui esses itens. Antes do primeiro envio, confira os arquivos listados pelo comando `git status`.
-
-Este projeto é uma aplicação de estudo e demonstração. Antes de usá-lo em produção, será necessário revisar a configuração de segurança, o tratamento de erros, o ciclo de pedidos, pagamentos, estoque e implantação.
+Mantenha fora do repositório: `.env`, `instance/ecommerce.db`, `venv/`, `__pycache__/` e dados pessoais (já cobertos pelo `.gitignore`). Antes de publicar ou evoluir para produção, revise segurança, tratamento de erros, integrações reais de pagamento/frete, estoque e implantação.
